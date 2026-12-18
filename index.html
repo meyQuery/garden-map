@@ -1,115 +1,237 @@
-<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نقشهٔ پایهٔ باغ</title>
-<style>body{max-width:760px;margin:2em auto;padding:0 12px;font:15px Tahoma,Arial;color:#203937;background:#fbfaf6;--ink:#203937;--leaf:#236757;--water:#14769b;--clay:#ad5729}h3{margin:0}.viz-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-block:1px solid #d6dfd8}button{font:inherit;background:#e6eee8;border:0;padding:7px 12px;border-radius:8px;cursor:pointer}input{accent-color:#236757}summary{color:#236757}footer{font-size:13px;line-height:2} @media print{body{margin:0 auto;width:170mm}}</style>
-<div id="garden01" dir="rtl" lang="fa">
+<!doctype html>
+<html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>باغ‌ویلا | سه طرح جانمایی</title>
 <style>
-#garden01{--ink:var(--foreground,CanvasText);--leaf:color-mix(in srgb,var(--viz-series-2,teal) 76%,var(--ink));--water:color-mix(in srgb,var(--viz-series-1,dodgerblue) 78%,var(--ink));--clay:color-mix(in srgb,var(--orange,peru) 74%,var(--ink));color:var(--ink);line-height:1.9}
-#garden01 svg{display:block;width:100%;direction:ltr}
-#garden01 text{text-anchor:middle;dominant-baseline:central;font-family:Tahoma,Arial,sans-serif}
-#garden01 label{display:inline-flex;align-items:center;gap:5px;min-height:44px}
-#garden01 summary{cursor:pointer}
-#garden01 table{width:100%;text-align:center;font-variant-numeric:tabular-nums}
-#garden01 small{color:color-mix(in srgb,var(--ink) 76%,transparent)}
-#garden01 .mov{cursor:grab;touch-action:none}
-#garden01 .mov:active{cursor:grabbing}
-@media print{#garden01 .viz-controls{display:none}#garden01{break-inside:avoid;print-color-adjust:exact}}
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#213e34;font:15px/1.8 Tahoma,Arial,sans-serif}
+main{max-width:1260px;margin:auto;padding:20px 3%}header,nav,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row{justify-content:space-between}h1,h2,p{margin:0}h1{font-size:25px}h2{font-size:18px}
+a{color:inherit}button,select{font:inherit;cursor:pointer;background:#fffef9;color:inherit;padding:7px 13px;border:1px solid #d5dacd;border-radius:10px}
+button:hover{border-color:#5f8269}button[aria-pressed=true],.primary{background:#1e5041;color:white}
+nav{margin:18px 0}nav button{flex:1;min-width:145px;text-align:right;font-weight:bold}
+b.code{font:600 19px Georgia;display:inline-block;margin-left:10px;color:#bd8849}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:18px;direction:ltr}
+article,aside,.compare{direction:rtl;border:1px solid #dce0d4;background:#fffef9;border-radius:18px;padding:17px}
+article{align-self:start}aside{display:grid;gap:12px;align-content:start}section{border-top:1px solid #dddeda;padding-top:12px}
+svg{display:block;width:100%;direction:ltr;user-select:none}svg [data-move]{cursor:grab;touch-action:none}svg [data-move]:active{cursor:grabbing}
+small,.note{font-size:13px;color:#576958}strong{font-size:20px}label{display:inline-flex;align-items:center;gap:4px;padding:4px 0}
+input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
+#dist{display:grid;grid-template-columns:1fr 1fr;gap:4px;direction:ltr;font-size:14px}
+#msg{min-height:26px;color:#984626}.compare{margin-bottom:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cards button{text-align:right;padding:8px}.cards p{font-size:13px}.cards svg{pointer-events:none}
+[hidden]{display:none!important}.tools button{flex:auto}footer{margin-top:16px}#pad{display:flex;direction:ltr;gap:6px;margin:8px 0}#pad button{flex:1}
+@media(max-width:850px){.layout,.cards{grid-template-columns:1fr}main{padding:10px}article{padding:8px}nav{gap:4px}nav button{min-width:0;padding:7px 4px;font-size:13px;text-align:center}b.code{display:block;margin:0}h1{font-size:20px}header{gap:5px}}
 </style>
-<h3>نقشهٔ پایهٔ باغ ‌‌ / ‌‌ ۰۱</h3>
-<div>۱٬۳۵۸٫۵۴ مترمربع ‌ · ‌ بازسازی از روی عکس نقشه</div>
-<svg role="img" aria-label="زمین با شمال در سمت چپ، ورودی از راست و دید اصلی به پایین" xmlns="http://www.w3.org/2000/svg"></svg>
-<div class="viz-controls">
-<label><input type="checkbox" checked>جانمایی تقریبی</label>
-<label><input type="checkbox" checked>دید و شیب</label>
-<label><input type="checkbox" checked>شبکهٔ ۵ متری</label>
-<button type="button" class="btn">جانمایی اولیه</button>
-</div>
-<div aria-live="polite" class="read"></div>
-<details><summary>مختصات نسبی از نقطهٔ A و کنترل ابعاد</summary>
-<table dir="ltr"><thead><tr><th>نقطه</th><th>شرقی (متر)</th><th>شمالی (متر)</th></tr></thead><tbody></tbody></table>
-<small>مساحت چاپی حدود ۱٬۳۵۸٫۶۸ مترمربع ‌·‌ طول درج‌شدهٔ CD برابر ۴۳٫۶۴ متر ‌·‌ مبدأ محلی A ‌·‌ پهنای کوچه شماتیک</small>
-</details>
-</div>
+<main>
+<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۲</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
+<nav id="tabs"></nav>
+<div class="compare" hidden id="comparison"><div class="cards"></div></div>
+<div class="layout">
+<article><div class="row"><h2 id="title"></h2><small>مقیاس خطی · متر</small></div>
+<div id="map"></div>
+<section id="layers"></section>
+<small>برای جابه‌جایی، عنصر را بکشید یا از دکمه‌های جهت استفاده کنید. تغییرات در همین مرورگر می‌ماند.</small></article>
+<aside>
+<div id="intro"></div>
+<section><div class="row">فضای سبز تقریبی<strong id="green"></strong></div>
+<div class="row">سطح اشغال ویلا<b>۹۰ مترمربع · ۶٫۶٪</b></div>
+<div class="row">مسیر خودرو تا پارکینگ<b id="drive"></b></div>
+<small>از مجموع ۱٬۳۵۸٫۵۴ مترمربع</small></section>
+<section>
+<div class="row"><select id="item" aria-label="عنصر انتخابی"></select><b id="size"></b></div>
+<div id="pad"></div><small>هر حرکت ۲۵ سانتی‌متر · فاصله تا مرز به متر</small>
+<div id="dist"></div><div id="msg" role="status"></div>
+<button id="reset">بازگشت به طرح اولیه</button> <button id="undo">واگرد</button>
+</section>
+<section class="note">خانه در سمت مرتفع زمین است. پشت بنا رو به AB پنجره ندارد. خط‌چین طلایی پیش‌آمدگی تراس طبقهٔ بالا را با عمق ۳ متر در جلو و ۱٫۵ متر در طرفین نشان می‌دهد.</section>
+</aside></div>
+<footer class="note"><details><summary>مبنای محاسبات و محدودیت‌های طراحی</summary>
+ابعاد و موقعیت‌ها پیشنهادی‌اند. برای مقایسه، ضلع AB افقی شده و شمال شبکه با فلش مشخص است. اختلاف تراز حدود ۵۰ تا ۶۰ سانتی‌متر است. مسیر دقیق شیب و عرض کوچه برداشت نشده‌اند. مسیر خودرو ۳٫۵ متر و پیاده‌رو ۱٫۵ متر عرض دارند. نوار پیرامون استخر یک متر است. برآورد سطح سبز با نمونه‌برداری روی شبکهٔ ۱۰ سانتی‌متری، پس از کسر سطح بناها، پارکینگ، استخر و دور آن و اجتماع مسیرها انجام می‌شود. درختان نمادین‌اند. پیش‌آمدگی طبقهٔ بالا از مساحت زمین کسر نشده است. ضوابط ساخت، میزان عقب‌نشینی، گردش خودرو، سازهٔ تراس و ایمنی استخر نیازمند بررسی اجرایی‌اند.</details></footer>
+</main>
 <script>
-(()=>{
-const root=document.getElementById('garden01'),svg=root.querySelector('svg'),checks=[...root.querySelectorAll('input')],btn=root.querySelector('button')
-const pts=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]],names='ABDC'
-root.querySelector('tbody').innerHTML=pts.map(([x,y],i)=>'<tr><td>'+names[i]+'</td><td>'+(-y).toFixed(2)+'</td><td>'+(-x).toFixed(2)+'</td></tr>').join('')
-const initial=()=>[[22,8.35],[22,14.55]],theta=Math.atan2(7.11,41.94),c=Math.cos(theta),s=Math.sin(theta),dims=[[12,4],[7,2.1]]
-let pos=initial(),drag=null,k,left,top
-const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),X=x=>left+k*x,Y=y=>top+k*y,P=([x,y])=>X(x)+','+Y(y)
+const $=s=>document.querySelector(s), fa=(x,d=1)=>x.toLocaleString('fa-IR',{maximumFractionDigits:d})
+const modes=['کروکی اولیه','منظره‌محور','حریم خصوصی']
+const notes=['خانه نزدیک محل نشان‌داده‌شده در عکس است. استخر روبه‌روی نشیمن قرار دارد و آلاچیق در سمت چپ باغ است.','خانه به سمت ورودی کشیده شده تا بخش عمیق‌تر باغ در امتداد دید تراس باشد. آلاچیق کنار محور دید قرار دارد.','خانه از ورودی فاصله گرفته است. پارکینگ کنار کوچه می‌ماند و ردیف درختان، فضای استخر و آلاچیق را از مسیر ورود جدا می‌کند.']
+const base=[[[22,5.75],[22,16],[38,6.35],[12,21]],[[27,5],[27,18],[38.3,6.35],[39,21]],[[14,5.5],[15,16],[37,6.35],[19.5,25]]]
+const names=['ساختمان','استخر','پارکینگ','آلاچیق'], sizes=[[12,7.5],[8,4],[6,5.5],[4,4]]
+const angle=Math.atan2(7.11,41.94),c=Math.cos(angle),s=Math.sin(angle)
+const land=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]].map(([x,y])=>[x*c+y*s,y*c-x*s])
+const sides=land.map(([x,y],i)=>{let [a,b]=land[(i+1)%4],l=Math.hypot(a-x,b-y);return [x,y,(y-b)/l,(a-x)/l,l]})
+const margins=([x,y,w,h])=>sides.map(([a,b,u,v])=>(x-a)*u+(y-b)*v-(w*Math.abs(u)+h*Math.abs(v))/2)
+const boxes=p=>p.map(([x,y],i)=>[x,y,...sizes[i]])
+const overlap=([x,y,w,h],[a,b,l,m])=>Math.abs(x-a)<(w+l)/2-1e-6&&Math.abs(y-b)<(h+m)/2-1e-6
+const gate=y=>land[1][0]+y*(land[2][0]-land[1][0])/land[2][1]
+function geometry(p){
+let [[x,y],[a,b],[u,v],[g,h]]=p
+let deck=[a,b,10,6],car=[(u+3+gate(6.35))/2,v,gate(6.35)-u-3,3.5]
+let walk=[],H=(x,z,y)=>walk.push([(x+z)/2,y,Math.abs(z-x)+1.5,1.5]),V=(x,y,z)=>walk.push([x,(y+z)/2,1.5,Math.abs(z-y)+1.5])
+let mid=(u-3+x+6)/2
+H(x+6.75,mid,y);V(mid,y,v);H(mid,u-3.75,v)
+V(x,y+4.5,b-3.75);H(x,a,b-3.75)
+if(h>b+5.75){V(a,b+3.75,h);H(a,g+Math.sign(a-g)*2.75,h)}
+else{let t=Math.sign(g-a);H(a+t*5.75,g,b);V(g,b,h+Math.sign(b-h)*2.75)}
+return {deck,walk,car,hard:[...boxes(p),deck,car,...walk]}
+}
+function valid(p){
+let {deck,walk,car}=geometry(p),q=boxes(p);q[1]=deck
+let [[x,y],[a,b],[u,v],[g,h]]=p
+if(u-3<x+7.5||b-3<y+6.75||car[2]<1||Math.abs(v-6.35)>Math.min(1.5,car[2]/2)||Math.abs(g-a)<7.75&&h<=b+5.75)return false
+if(q.some((r,i)=>Math.min(...margins(r))<0||q.slice(i+1).some(t=>overlap(r,t))))return false
+if(Math.min(...margins([x,y+1.5,15,10.5]))<0||q.slice(1).some(r=>overlap(r,[x,y+1.5,15,10.5])))return false
+return !walk.some(r=>Math.min(...margins(r))<0||q.some(t=>overlap(r,t)))&&!q.some((t,i)=>i!==2&&overlap(t,car))
+}
+const clone=p=>JSON.parse(JSON.stringify(p))
+let plans=clone(base),mode=0,sel=0,historyByPlan=[[],[],[]],drag
+try{let data=JSON.parse(localStorage.getItem('garden-v2'));if(data?.length===3&&data.every(valid))plans=data}catch{}
+const layers=['ابعاد','تراس','درختان','مسیرها','دید و شیب','شبکهٔ ۵ متری'],on=[true,true,true,true,true,false]
+function stats(p){
+let {hard,car}=geometry(p),n=0;hard=hard.filter(r=>r!==car)
+for(let j=0;j<320;j++){
+let y=(j+.5)/10,intervals=hard.filter(r=>Math.abs(r[1]-y)<r[3]/2).map(([x,,w])=>[x-w/2,Math.min(x+w/2,gate(y))]).sort((a,b)=>a[0]-b[0])
+let last=-1;for(let [l,r] of intervals){n+=Math.max(0,r-Math.max(l,last));last=Math.max(last,r)}
+}
+return [Math.round(1358.54-n/10-3.5*(gate(p[2][1])-p[2][0]-3)),Math.hypot(car[2],p[2][1]-6.35)]
+}
+function draw(p,m,mini=false,exporting=false){
+let [[x,y],[a,b],[u,v],[g,h]]=p,{deck,car,walk,hard}=geometry(p),id='g'+m+(mini?'s':'m')
+let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -5 62 42" aria-label="'+modes[m]+'" font-family="Tahoma,Arial,sans-serif" text-anchor="middle" fill="#244138"><defs><pattern id="'+id+'tile" width=".75" height=".75" patternUnits="userSpaceOnUse"><rect width=".75" height=".75" fill="#e1d8c6" stroke="#cec4b0" stroke-width=".035"/></pattern><pattern id="'+id+'grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#557561" stroke-width=".075"/></pattern></defs>'
+const rect=([x,y,w,h],fill,r=0,extra='')=>out+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'" '+extra+'/>'
+const path=(d,col,w=.1,ext='')=>out+='<path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" '+ext+'/>'
+const label=(x,y,t,size=1.03,col='#244138',rot=0)=>out+='<text transform="translate('+x+' '+y+') rotate('+rot+')" y=".32em" fill="'+col+'" font-size="'+size+'">'+t+'</text>'
+const poly=(points,fill,ext='')=>out+='<polygon points="'+points.map(r=>r.join(',')).join(' ')+'" fill="'+fill+'" '+ext+'/>'
+rect([27,16,62,42],'#fffef9')
+poly([land[1],land[2],[55.2,30.86],[46.4,0]],'#e8e7e1')
+path('M44.45 0L53.3 30.86','#fff',.15,'stroke-dasharray="1 .6"')
+label(50.7,22,'کوچه',1.25,'#606860',74)
+poly(land,'#e1ebce','stroke="#41624e" stroke-width=".19"')
+if(on[5])poly(land,'url(#'+id+'grid)')
+if(on[3]){
+for(let r of walk)rect(r,'url(#'+id+'tile)',.09)
+poly([[u+3,v-1.75],[gate(4.6),4.6],[gate(8.1),8.1],[u+3,v+1.75]],'#bdbaad')
+}
+path('M'+gate(4.6)+' 4.6L'+gate(8.1)+' 8.1','#b87837',.36)
+label(gate(6.35)+2.4,6.35,'ورود',1,'#774524',74)
+if(on[2]){
+let trees=[]
+function tree(tx,ty,r){
+let zone=[tx,ty,2*r+.35,2*r+.35]
+if(Math.min(...margins(zone))<0||hard.some(t=>overlap(zone,t))||trees.some(t=>overlap(zone,t))||overlap(zone,[x,y+1.5,15,10.5])||Math.abs(tx-x)<4.2&&ty>y)return
+trees.push(zone)
+let n=trees.length
+out+='<g transform="translate('+tx+' '+ty+') scale('+r+')"><ellipse cx=".27" cy=".35" rx="1" ry=".96" fill="#546746" opacity=".19"/><circle r="1" fill="'+['#517e52','#76934a','#406f50'][n%3]+'"/><circle cx="-.14" cy="-.14" r=".78" fill="'+['#78a367','#a4b95d','#68905c'][n%3]+'"/><path d="M-.72 0Q-.72 -.68 0 -.72" stroke="#c3d98d" stroke-width=".17" fill="none" opacity=".67"/></g>'
+}
+if(m===2)for(let j=2;j<31;j+=2.45)tree(25,j,.99)
+for(let j=2;j<32;j+=3.4)for(let i=2;i<51;i+=3.6)tree(i+.38*Math.sin(j+i),j+.33*Math.cos(i),1.02+.36*Math.abs(Math.sin(j*i)))
+}
+if(on[4]){
+let z=Math.max(y+7,b+3.45)
+if(z<29){
+path('M'+x+' '+z+'V30m-1 -1l1 1 1 -1','#436d58',.2,'stroke-dasharray=".65 .25"')
+label(x,30.97,'دید و شیب',1.05)
+}}
+function start(i){out+='<g data-move="'+i+'">'}
+function end(i){
+let [l,t,w,h]=boxes(p)[i]
+if(!exporting&&!mini&&sel===i)rect([l,t,w+.45,h+.45],'none',.2,'stroke="#bc6322" stroke-width=".19" stroke-dasharray=".45 .23"')
+out+='</g>'
+}
+start(2)
+rect([u,v,6,5.5],'#b4afa1',.12)
+for(let dy of [-1.34,1.34]){
+rect([u+.08,v+dy+.13,4.7,1.98],'#89887e',.48)
+rect([u,v+dy,4.58,1.9],dy<0?'#fffdf7':'#535f61',.45)
+rect([u+.18,v+dy,2.85,1.64],'#344947',.35)
+rect([u+.15,v+dy,1.72,1.52],dy<0?'#e9eadf':'#758480',.18)}
+end(2)
+start(3)
+rect([g+.24,h+.24,4,4],'#839677',.1)
+rect([g,h,4,4],'#ad7048')
+poly([[g-2,h-2],[g+2,h-2],[g,h]],'#d59b72')
+poly([[g+2,h+2],[g+2,h-2],[g,h]],'#865639')
+label(g,h,'آلاچیق',.95,'white');end(3)
+start(1)
+rect(deck,'url(#'+id+'tile)',.16)
+rect([a,b,8,4],'#4db9c1',.24,'stroke="#f9fffa" stroke-width=".16"')
+for(let j=0;j<3;j++)path('M'+(a-3.63+j*.32)+' '+(b-1.77)+'v3.54','#98e4df',.14)
+label(a,b-.45,'استخر',1.12,'#103e49')
+if(on[0])label(a,b+.78,'۸ × ۴',.88,'#103e49')
+end(1)
+if(on[1]){
+path('M'+(x-6.75)+' '+(y-3.75)+'v9.75h13.5v-9.75','#e8c993',1.5)
+path('M'+(x-7.5)+' '+(y-3.75)+'v10.5h15v-10.5','#ae722e',.14,'stroke-dasharray=".38 .2"')
+label(x,y+5.95,'تراس سه‌طرفه',.94,'#794716')}
+start(0)
+rect([x+.29,y+.34,12,7.5],'#263f3433')
+rect([x,y,12,7.5],'#2d554a')
+rect([x,y,11.35,6.85],'#396657',0,'stroke="#87a093" stroke-width=".07"')
+label(x,y-.48,'ویلا',1.45,'white')
+if(on[0])label(x,y+1.18,'۱۲ × ۷٫۵',1.02,'#eee8cd')
+path('M'+(x-5.3)+' '+(y+3.61)+'h10.6','#a5d9d2',.21)
+end(0)
+if(on[0]){
+sides.forEach(([a,b,n,t,l],i)=>{
+let [z,j]=land[(i+1)%4]
+label((a+z)/2-n*(i===1?5.15:1.35),(b+j)/2-t*(i===1?5.15:1.35),fa(l,2),1.13,'#334d41',[0,74,-1.5,76][i])
+label(a+[-.72,.5,.5,-.7][i],b+[-.82,-.82,.95,.95][i],'ABDC'[i],1.28)})
+}
+label(21,-3.35,'باغ همسایه  ·  بالادست',1.07)
+label(29,35.22,'باغ همسایه  ·  پایین‌دست',1.07)
+path('M3 9L-1.7 9.8l1 -1m-1 1 1.26 .5','#284c40',.21)
+label(-2.41,10,'N',1.25)
+path('M-2 34H3','#294b41',.35);path('M3 34H8','#b9ac8d',.35)
+for(let i of [0,5,10])label(i-2,35.3,fa(i),.94)
+if(exporting)label(48,-3,'ABC'[m]+'  /  '+modes[m],1.24)
+return out+'</svg>'
+}
+const map=$('#map')
+function walkLength([[x,y],,[u,v]]){return u-3-x-6+Math.abs(v-y)}
 function render(){
-const w=root.clientWidth;if(!w)return
-const compact=w<490,f=compact?11:14
-left=compact?42:68;top=compact?49:66;k=(w-left*2-12)/45.47
-let h=Y(39.01)+top+10
-svg.setAttribute('height',h)
-const ink='var(--ink)',green='var(--leaf)',blue='var(--water)',clay='var(--clay)'
-let a='',line=(p,q,col=ink,width=1,extra='')=>a+='<path d="M'+p+'L'+q+'" stroke="'+col+'" stroke-width="'+width+'" '+extra+'/>',label=(x,y,t,angle=0,col=ink,size=f)=>a+='<text transform="translate('+x+' '+y+') rotate('+angle+')" fill="'+col+'" font-size="'+size+'">'+t+'</text>'
-let poly=pts.map(P).join(' ')
-a+='<defs><clipPath id="gardenclip"><polygon points="'+poly+'"/></clipPath><pattern id="gmesh" width="'+5*k+'" height="'+5*k+'" x="'+left+'" y="'+top+'" patternUnits="userSpaceOnUse"><path d="M0 '+5*k+'V0H'+5*k+'" fill="none" stroke="'+green+'" opacity=".27"/></pattern></defs>'
-a+='<polygon points="'+poly+'" fill="'+green+'" fill-opacity=".075"/>'
-if(checks[2].checked)a+='<polygon points="'+poly+'" fill="url(#gmesh)"/>'
-const r=compact?32:48
-a+='<polygon points="'+[P(pts[1]),[X(41.94)+r,Y(7.11)], [X(45.47)+r,Y(39.01)],P(pts[2])].join(' ')+'" fill="'+ink+'" opacity=".07"/>'
-label(X(44.3)+r*.67,Y(29),'کوچه',-96)
-a+='<polygon points="'+poly+'" stroke="'+green+'" stroke-width="2" fill="none"/>'
-pts.forEach(([x,y],i)=>{
-let [u,v]=pts[(i+1)%4],ang=Math.atan2(v-y,u-x),dx=Math.sin(ang),dy=-Math.cos(ang),gap=compact?14:21
-if(i===1)gap=-gap
-label(X((x+u)/2)+dx*gap,Y((y+v)/2)+dy*gap,fa(Math.hypot(u-x,v-y))+' م',ang*180/Math.PI+(i>=2?180:0))
-a+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3.5" fill="'+green+'"/>'
-label(X(x)+(i===0||i===3?-12:12),Y(y)+(i<2?-10:11),names[i],0,green,f+1)
-})
-label(X(21),Y(3.55)-top*.74,'باغ همسایه  ·  بالادست',9.62,green)
-label(X(24),Y(36)+top*.73,'باغ همسایه  ·  پایین‌دست',8.13,green)
-label(left*.31,Y(17),'باغ همسایه',-86,green)
-line([left+30,17],[left-7,17],ink,1.6)
-a+='<path d="M'+(left-10)+' 17l13 -5 -3 5 3 5Z" fill="'+ink+'"/>'
-label(left+43,17,'N')
-let z=Y(39.01)+top-8
-line([left-25,z],[left-25+10*k,z],ink,2)
-for(let t of [0,5,10]){let xx=left-25+t*k;line([xx,z-4],[xx,z+4]);label(xx,z-14,fa(t),0,ink,11)}
-label(left-9+10*k,z,'متر',0,ink,11)
-if(checks[1].checked){
-const xx=X(11),yy=Y(22)
-line([xx,yy-3*k],[xx,yy+4*k],green,1.6,'stroke-dasharray="4 3"')
-line([xx-5,yy+4*k-7],[xx,yy+4*k],green,2);line([xx+5,yy+4*k-7],[xx,yy+4*k],green,2)
-label(X(25),Y(24),'دید اصلی و افت زمین',0,green)
-label(X(25),Y(24)+f*1.6,'۵۰ تا ۶۰ سانتی‌متر',0,green)
+let p=plans[mode],r=boxes(p)[sel],[area,length]=stats(p)
+map.innerHTML=draw(p,mode)
+$('#title').textContent='ABC'[mode]+'  /  '+modes[mode]
+$('#intro').textContent=notes[mode]
+$('#green').textContent=fa(area)+' م²'
+$('#drive').textContent=fa(length)+' متر'
+$('#size').textContent=sizes[sel].map(n=>fa(n)).join(' × ')+' متر'
+$('#dist').innerHTML=margins(r).map((d,i)=>'<span>'+['AB','BD','CD','AC'][i]+' ‌ '+fa(d,2)+'</span>').join('')
+$('#item').value=sel
+$('#undo').disabled=!historyByPlan[mode].length
+document.querySelectorAll('nav button').forEach((el,i)=>el.setAttribute('aria-pressed',mode===i))
+if(!$('#comparison').hidden)$('.cards').innerHTML=plans.map((q,i)=>'<button data-plan="'+i+'">'+modes[i]+draw(q,i,true)+'<p>فضای سبز '+fa(stats(q)[0])+' م²</p><p>پیاده‌روی از پارکینگ تا خانه '+fa(walkLength(q))+' متر</p><p>فاصلهٔ خانه تا مرز کوچه '+fa(margins(boxes(q)[0])[1])+' متر</p></button>').join('')
 }
-if(checks[0].checked){
-line(P([42.25,9.9]),P([42.8,14.9]),clay,6)
-label(X(42.55)+r*.59,Y(12.4),'ورودی',-96,clay)
-pos.forEach(([x,y],i)=>{
-const [l,b]=dims[i],color=i?blue:clay
-a+='<g data-i="'+i+'" class="mov" transform="translate('+P([x,y])+') rotate(9.62)"><rect x="'+(-l*k/2)+'" y="'+(-b*k/2)+'" width="'+l*k+'" height="'+b*k+'" stroke="'+color+'" stroke-width="1.6" stroke-dasharray="5 3" fill="'+color+'" fill-opacity=".19"/>'
-label(0,0,i?'استخر':'ساختمان',0,ink,Math.min(f,l*k/3))
-a+='</g>'
-})
+function save(){
+try{localStorage.setItem('garden-v2',JSON.stringify(plans))}catch{$('#msg').textContent='ذخیره در مرورگر در دسترس نیست.'}
+render()
 }
-svg.innerHTML=a
-root.querySelector('.read').textContent=checks[0].checked?'فاصلهٔ مرکز ساختمان تا ضلع AB حدود '+fa(+(pos[0][1]*c-pos[0][0]*s).toFixed(1))+' متر':''
-btn.disabled=!checks[0].checked
+function record(prev){if(JSON.stringify(prev)!==JSON.stringify(plans[mode]))historyByPlan[mode].push(prev);save()}
+function move(x,y){
+let q=clone(plans[mode]);q[sel]=[x,y].map(n=>Math.round(n*100)/100)
+if(!valid(q)){$('#msg').textContent='مرز، مسیر دسترسی یا فاصلهٔ آزاد رعایت نمی‌شود.';return}
+$('#msg').textContent='';plans[mode]=q;render()
 }
-function save(){window.openai?.setWidgetState?.({modelContent:{centers:pos},privateContent:{layers:checks.map(e=>e.checked)}})?.catch(()=>{})}
-function restore(st){let p=st?.modelContent?.centers;if(Array.isArray(p)&&p.length===2&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)))pos=p.map(q=>q.slice());checks.forEach((e,i)=>e.checked=st?.privateContent?.layers?.[i]??true);render()}
-checks.forEach(e=>e.onchange=()=>{render();save()})
-btn.onclick=()=>{pos=initial();render();save()}
-svg.onpointerdown=e=>{let g=e.target.closest('[data-i]');if(!g)return;let i=+g.dataset.i;drag=[i,e.clientX,e.clientY,...pos[i]];svg.setPointerCapture(e.pointerId)}
-svg.onpointermove=e=>{
-if(!drag)return
-let [i,a,b,x,y]=drag;x+=(e.clientX-a)/k;y+=(e.clientY-b)/k
-let [l,h]=dims[i],dx=x-pos[1-i][0],dy=y-pos[1-i][1]
-if(Math.abs(dx*c+dy*s)<9.5&&Math.abs(dy*c-dx*s)<3.05)return
-for(let u of [-l/2,l/2])for(let v of [-h/2,h/2]){
-let m=x+u*c-v*s,n=y+u*s+v*c
-if(pts.some(([p,q],j)=>{let [r,t]=pts[(j+1)%4];return (r-p)*(n-q)<(t-q)*(m-p)}))return
+$('#tabs').innerHTML=modes.map((t,i)=>'<button data-plan="'+i+'"><b class="code">'+'ABC'[i]+'</b>'+t+'</button>').join('')
+document.addEventListener('click',e=>{let b=e.target.closest('[data-plan]');if(b){mode=+b.dataset.plan;$('#msg').textContent='';render()}})
+$('#compare').onclick=()=>{let box=$('#comparison');box.hidden=!box.hidden;$('#compare').textContent=box.hidden?'مقایسهٔ سه طرح':'بستن مقایسه';render()}
+$('#layers').innerHTML=layers.map((l,i)=>'<label><input type="checkbox" '+(on[i]?'checked':'')+'>'+l+'</label>').join('')
+document.querySelectorAll('#layers input').forEach((e,i)=>e.onchange=()=>{on[i]=e.checked;render()})
+$('#item').innerHTML=names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('')
+$('#item').onchange=e=>{sel=+e.target.value;$('#msg').textContent='';render()}
+;[[-1,0,'←'],[0,-1,'↑'],[0,1,'↓'],[1,0,'→']].forEach(([dx,dy,t])=>{
+let el=document.createElement('button');el.textContent=t;el.onclick=()=>{let prev=plans[mode],[x,y]=prev[sel];move(x+.25*dx,y+.25*dy);record(prev)};$('#pad').append(el)})
+$('#reset').onclick=()=>{let prev=plans[mode];plans[mode]=clone(base[mode]);$('#msg').textContent='';record(prev)}
+$('#undo').onclick=()=>{plans[mode]=historyByPlan[mode].pop()||plans[mode];$('#msg').textContent='';save()}
+map.onpointerdown=e=>{
+let el=e.target.closest('[data-move]');if(!el||drag)return
+sel=+el.dataset.move
+drag={id:e.pointerId,x:e.clientX,y:e.clientY,k:62/map.firstChild.getBoundingClientRect().width,prev:plans[mode]}
+map.setPointerCapture(e.pointerId);render()
 }
-pos[i]=[x,y];render()
+map.onpointermove=e=>{if(drag?.id!==e.pointerId)return;let [x,y]=drag.prev[sel];move(x+(e.clientX-drag.x)*drag.k,y+(e.clientY-drag.y)*drag.k)}
+map.onlostpointercapture=()=>{if(drag){let prev=drag.prev;drag=null;record(prev)}}
+$('#png').onclick=()=>{
+let img=new Image(),key='ABC'[mode]
+img.onload=()=>{let cv=document.createElement('canvas');cv.width=2480;cv.height=1680;cv.getContext('2d').drawImage(img,0,0,2480,1680);let a=document.createElement('a');a.download='garden-'+key+'.png';a.href=cv.toDataURL();a.click()}
+img.onerror=()=>$('#msg').textContent='ساخت تصویر انجام نشد.'
+img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(plans[mode],mode,false,true).replace('<svg ','<svg width="2480" height="1680" '))
 }
-svg.onlostpointercapture=()=>{if(drag)save();drag=null}
-restore(window.openai?.widgetState)
-window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)})
-new ResizeObserver(render).observe(root)
-})()
-</script>
-<footer>ساختمان و استخر را روی نقشه بکشید. اندازهٔ نمادها از طرح دستی تخمین زده شده و بیانگر زیربنای پیشنهادی نیست. شمال شبکه به چپ است. اختلاف ارتفاع از پیام صوتی گرفته شده و مسیر دقیق شیب مشخص نیست. این نقشه برای بررسی اولیه است.</footer></html>
+render()
+</script></html>
