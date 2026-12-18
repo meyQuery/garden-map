@@ -1,0 +1,115 @@
+<!doctype html><html dir="rtl" lang="fa"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>نقشهٔ پایهٔ باغ</title>
+<style>body{max-width:760px;margin:2em auto;padding:0 12px;font:15px Tahoma,Arial;color:#203937;background:#fbfaf6;--ink:#203937;--leaf:#236757;--water:#14769b;--clay:#ad5729}h3{margin:0}.viz-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;border-block:1px solid #d6dfd8}button{font:inherit;background:#e6eee8;border:0;padding:7px 12px;border-radius:8px;cursor:pointer}input{accent-color:#236757}summary{color:#236757}footer{font-size:13px;line-height:2} @media print{body{margin:0 auto;width:170mm}}</style>
+<div id="garden01" dir="rtl" lang="fa">
+<style>
+#garden01{--ink:var(--foreground,CanvasText);--leaf:color-mix(in srgb,var(--viz-series-2,teal) 76%,var(--ink));--water:color-mix(in srgb,var(--viz-series-1,dodgerblue) 78%,var(--ink));--clay:color-mix(in srgb,var(--orange,peru) 74%,var(--ink));color:var(--ink);line-height:1.9}
+#garden01 svg{display:block;width:100%;direction:ltr}
+#garden01 text{text-anchor:middle;dominant-baseline:central;font-family:Tahoma,Arial,sans-serif}
+#garden01 label{display:inline-flex;align-items:center;gap:5px;min-height:44px}
+#garden01 summary{cursor:pointer}
+#garden01 table{width:100%;text-align:center;font-variant-numeric:tabular-nums}
+#garden01 small{color:color-mix(in srgb,var(--ink) 76%,transparent)}
+#garden01 .mov{cursor:grab;touch-action:none}
+#garden01 .mov:active{cursor:grabbing}
+@media print{#garden01 .viz-controls{display:none}#garden01{break-inside:avoid;print-color-adjust:exact}}
+</style>
+<h3>نقشهٔ پایهٔ باغ ‌‌ / ‌‌ ۰۱</h3>
+<div>۱٬۳۵۸٫۵۴ مترمربع ‌ · ‌ بازسازی از روی عکس نقشه</div>
+<svg role="img" aria-label="زمین با شمال در سمت چپ، ورودی از راست و دید اصلی به پایین" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="viz-controls">
+<label><input type="checkbox" checked>جانمایی تقریبی</label>
+<label><input type="checkbox" checked>دید و شیب</label>
+<label><input type="checkbox" checked>شبکهٔ ۵ متری</label>
+<button type="button" class="btn">جانمایی اولیه</button>
+</div>
+<div aria-live="polite" class="read"></div>
+<details><summary>مختصات نسبی از نقطهٔ A و کنترل ابعاد</summary>
+<table dir="ltr"><thead><tr><th>نقطه</th><th>شرقی (متر)</th><th>شمالی (متر)</th></tr></thead><tbody></tbody></table>
+<small>مساحت چاپی حدود ۱٬۳۵۸٫۶۸ مترمربع ‌·‌ طول درج‌شدهٔ CD برابر ۴۳٫۶۴ متر ‌·‌ مبدأ محلی A ‌·‌ پهنای کوچه شماتیک</small>
+</details>
+</div>
+<script>
+(()=>{
+const root=document.getElementById('garden01'),svg=root.querySelector('svg'),checks=[...root.querySelectorAll('input')],btn=root.querySelector('button')
+const pts=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]],names='ABDC'
+root.querySelector('tbody').innerHTML=pts.map(([x,y],i)=>'<tr><td>'+names[i]+'</td><td>'+(-y).toFixed(2)+'</td><td>'+(-x).toFixed(2)+'</td></tr>').join('')
+const initial=()=>[[22,8.35],[22,14.55]],theta=Math.atan2(7.11,41.94),c=Math.cos(theta),s=Math.sin(theta),dims=[[12,4],[7,2.1]]
+let pos=initial(),drag=null,k,left,top
+const fa=n=>n.toLocaleString('fa-IR',{maximumFractionDigits:2}),X=x=>left+k*x,Y=y=>top+k*y,P=([x,y])=>X(x)+','+Y(y)
+function render(){
+const w=root.clientWidth;if(!w)return
+const compact=w<490,f=compact?11:14
+left=compact?42:68;top=compact?49:66;k=(w-left*2-12)/45.47
+let h=Y(39.01)+top+10
+svg.setAttribute('height',h)
+const ink='var(--ink)',green='var(--leaf)',blue='var(--water)',clay='var(--clay)'
+let a='',line=(p,q,col=ink,width=1,extra='')=>a+='<path d="M'+p+'L'+q+'" stroke="'+col+'" stroke-width="'+width+'" '+extra+'/>',label=(x,y,t,angle=0,col=ink,size=f)=>a+='<text transform="translate('+x+' '+y+') rotate('+angle+')" fill="'+col+'" font-size="'+size+'">'+t+'</text>'
+let poly=pts.map(P).join(' ')
+a+='<defs><clipPath id="gardenclip"><polygon points="'+poly+'"/></clipPath><pattern id="gmesh" width="'+5*k+'" height="'+5*k+'" x="'+left+'" y="'+top+'" patternUnits="userSpaceOnUse"><path d="M0 '+5*k+'V0H'+5*k+'" fill="none" stroke="'+green+'" opacity=".27"/></pattern></defs>'
+a+='<polygon points="'+poly+'" fill="'+green+'" fill-opacity=".075"/>'
+if(checks[2].checked)a+='<polygon points="'+poly+'" fill="url(#gmesh)"/>'
+const r=compact?32:48
+a+='<polygon points="'+[P(pts[1]),[X(41.94)+r,Y(7.11)], [X(45.47)+r,Y(39.01)],P(pts[2])].join(' ')+'" fill="'+ink+'" opacity=".07"/>'
+label(X(44.3)+r*.67,Y(29),'کوچه',-96)
+a+='<polygon points="'+poly+'" stroke="'+green+'" stroke-width="2" fill="none"/>'
+pts.forEach(([x,y],i)=>{
+let [u,v]=pts[(i+1)%4],ang=Math.atan2(v-y,u-x),dx=Math.sin(ang),dy=-Math.cos(ang),gap=compact?14:21
+if(i===1)gap=-gap
+label(X((x+u)/2)+dx*gap,Y((y+v)/2)+dy*gap,fa(Math.hypot(u-x,v-y))+' م',ang*180/Math.PI+(i>=2?180:0))
+a+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="3.5" fill="'+green+'"/>'
+label(X(x)+(i===0||i===3?-12:12),Y(y)+(i<2?-10:11),names[i],0,green,f+1)
+})
+label(X(21),Y(3.55)-top*.74,'باغ همسایه  ·  بالادست',9.62,green)
+label(X(24),Y(36)+top*.73,'باغ همسایه  ·  پایین‌دست',8.13,green)
+label(left*.31,Y(17),'باغ همسایه',-86,green)
+line([left+30,17],[left-7,17],ink,1.6)
+a+='<path d="M'+(left-10)+' 17l13 -5 -3 5 3 5Z" fill="'+ink+'"/>'
+label(left+43,17,'N')
+let z=Y(39.01)+top-8
+line([left-25,z],[left-25+10*k,z],ink,2)
+for(let t of [0,5,10]){let xx=left-25+t*k;line([xx,z-4],[xx,z+4]);label(xx,z-14,fa(t),0,ink,11)}
+label(left-9+10*k,z,'متر',0,ink,11)
+if(checks[1].checked){
+const xx=X(11),yy=Y(22)
+line([xx,yy-3*k],[xx,yy+4*k],green,1.6,'stroke-dasharray="4 3"')
+line([xx-5,yy+4*k-7],[xx,yy+4*k],green,2);line([xx+5,yy+4*k-7],[xx,yy+4*k],green,2)
+label(X(25),Y(24),'دید اصلی و افت زمین',0,green)
+label(X(25),Y(24)+f*1.6,'۵۰ تا ۶۰ سانتی‌متر',0,green)
+}
+if(checks[0].checked){
+line(P([42.25,9.9]),P([42.8,14.9]),clay,6)
+label(X(42.55)+r*.59,Y(12.4),'ورودی',-96,clay)
+pos.forEach(([x,y],i)=>{
+const [l,b]=dims[i],color=i?blue:clay
+a+='<g data-i="'+i+'" class="mov" transform="translate('+P([x,y])+') rotate(9.62)"><rect x="'+(-l*k/2)+'" y="'+(-b*k/2)+'" width="'+l*k+'" height="'+b*k+'" stroke="'+color+'" stroke-width="1.6" stroke-dasharray="5 3" fill="'+color+'" fill-opacity=".19"/>'
+label(0,0,i?'استخر':'ساختمان',0,ink,Math.min(f,l*k/3))
+a+='</g>'
+})
+}
+svg.innerHTML=a
+root.querySelector('.read').textContent=checks[0].checked?'فاصلهٔ مرکز ساختمان تا ضلع AB حدود '+fa(+(pos[0][1]*c-pos[0][0]*s).toFixed(1))+' متر':''
+btn.disabled=!checks[0].checked
+}
+function save(){window.openai?.setWidgetState?.({modelContent:{centers:pos},privateContent:{layers:checks.map(e=>e.checked)}})?.catch(()=>{})}
+function restore(st){let p=st?.modelContent?.centers;if(Array.isArray(p)&&p.length===2&&p.every(q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite)))pos=p.map(q=>q.slice());checks.forEach((e,i)=>e.checked=st?.privateContent?.layers?.[i]??true);render()}
+checks.forEach(e=>e.onchange=()=>{render();save()})
+btn.onclick=()=>{pos=initial();render();save()}
+svg.onpointerdown=e=>{let g=e.target.closest('[data-i]');if(!g)return;let i=+g.dataset.i;drag=[i,e.clientX,e.clientY,...pos[i]];svg.setPointerCapture(e.pointerId)}
+svg.onpointermove=e=>{
+if(!drag)return
+let [i,a,b,x,y]=drag;x+=(e.clientX-a)/k;y+=(e.clientY-b)/k
+let [l,h]=dims[i],dx=x-pos[1-i][0],dy=y-pos[1-i][1]
+if(Math.abs(dx*c+dy*s)<9.5&&Math.abs(dy*c-dx*s)<3.05)return
+for(let u of [-l/2,l/2])for(let v of [-h/2,h/2]){
+let m=x+u*c-v*s,n=y+u*s+v*c
+if(pts.some(([p,q],j)=>{let [r,t]=pts[(j+1)%4];return (r-p)*(n-q)<(t-q)*(m-p)}))return
+}
+pos[i]=[x,y];render()
+}
+svg.onlostpointercapture=()=>{if(drag)save();drag=null}
+restore(window.openai?.widgetState)
+window.addEventListener('openai:set_globals',e=>{if(e.detail?.globals?.widgetState)restore(e.detail.globals.widgetState)})
+new ResizeObserver(render).observe(root)
+})()
+</script>
+<footer>ساختمان و استخر را روی نقشه بکشید. اندازهٔ نمادها از طرح دستی تخمین زده شده و بیانگر زیربنای پیشنهادی نیست. شمال شبکه به چپ است. اختلاف ارتفاع از پیام صوتی گرفته شده و مسیر دقیق شیب مشخص نیست. این نقشه برای بررسی اولیه است.</footer></html>
