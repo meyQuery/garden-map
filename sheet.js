@@ -7,7 +7,7 @@ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" font-fami
 const entities=[],layers=new Set(['0'])
 let layer='FRAME'
 function entity(kind,...args){if(cad){layers.add(layer);entities.push(0,kind,8,layer,...args)}}
-const pt=(x,y,n=0)=>floor?[10+n,((x-39)/20).toFixed(6),20+n,((62-y)/20).toFixed(6)]:[10+n,((x-30)/5).toFixed(6),20+n,((58-y)/5).toFixed(6)]
+const pt=(x,y,n=0)=>floor?.ex?[10+n,((x-159)/20).toFixed(6),20+n,((202-y)/20).toFixed(6)]:floor?[10+n,((x-39)/20).toFixed(6),20+n,((62-y)/20).toFixed(6)]:[10+n,((x-30)/5).toFixed(6),20+n,((58-y)/5).toFixed(6)]
 function line(x,y,a,b,w=.2,color=ink,dash=''){
  svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>'
  if(cad&&dash){
@@ -59,7 +59,8 @@ rect(8,8,404,281,'white',.55)
 line(309,8,309,253,.45)
 line(8,253,412,253,.5)
 if(floor){
- floorDrawing(m,floor,{line,rect,poly,dim,text,layer:name=>layer=name,ink,grey,accent,rust})
+ const drawDetail=floor.ex?exteriorDrawing:floorDrawing
+ drawDetail(m,floor,{line,rect,poly,dim,text,layer:name=>layer=name,ink,grey,accent,rust})
 }else{
 let [[x,y],[a,b],[u,v],[g,h]]=p,rs=boxes(p),{deck,walk}=geometry(p)
 function box([l,t,w,h],...style){rect(X(l-w/2),Y(t-h/2),w*5,h*5,...style)}
@@ -220,6 +221,6 @@ async function saveDrawing(button,source,name){
  let ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0)
  let jpeg=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.98))
  download(a3jpeg(jpeg,w,h),name+'.pdf')
- }catch(e){$(button.id==='pdf'?'#statusTech':'#floorStatus').textContent='ساخت PDF انجام نشد. از چاپ A3 و ذخیره به صورت PDF استفاده کنید.'}
+ }catch(e){$(button.id==='pdf'?'#statusTech':button.id==='exPdf'?'#exStatus':'#floorStatus').textContent='ساخت PDF انجام نشد. از چاپ A3 و ذخیره به صورت PDF استفاده کنید.'}
  finally{button.disabled=false}
 }

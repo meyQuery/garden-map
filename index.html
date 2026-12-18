@@ -147,7 +147,7 @@ input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
 @media(max-width:850px){.layout,.cards{grid-template-columns:1fr}main{padding:10px}article{padding:8px}nav{gap:4px}nav button{min-width:0;padding:7px 4px;font-size:13px;text-align:center}b.code{display:block;margin:0}h1{font-size:20px}header{gap:5px}}
 </style>
 <main>
-<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۳</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="#floors">پلان طبقات</a> <a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
+<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۴</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="#views">حجم و نما</a> <a href="#floors">پلان طبقات</a> <a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
 <nav id="tabs"></nav>
 <div class="compare" hidden id="comparison"><div class="cards"></div></div>
 <div class="layout">
@@ -208,6 +208,28 @@ body.floorPrint #floorPaper svg{width:420mm!important;height:297mm!important}
 <div class="row"><div id="floorStatus" role="status"></div><div class="tools"><button id="printFloor">چاپ A3</button><button id="floorCad">دانلود DXF</button><button class="primary" id="floorPdf">دانلود PDF</button></div></div>
 <p class="note">طبقهٔ بالا با احتساب پله و دیوارها ۶۱٫۸ مترمربع فضای بسته دارد. تراس ۳۸٫۲ مترمربعی شامل بخش جلویی به عمق ۲ متر و دو بازوی ۱٫۱ متری است. شیت در اندازهٔ واقعی A3 مقیاس ۱ به ۵۰ دارد. خروجی مربوط به نمای انتخاب‌شده است.</p>
 <details class="note"><summary>فرض‌های معماری و محدودیت‌ها</summary>دوبلکس با دو اتاق‌خواب، ارتفاع طبقه ۳٫۰۶ متر، پلهٔ دو بازو با ۱۸ ارتفاع ۱۷ سانتی‌متری و کف ۲۸ سانتی‌متری فرض شده است. تراز کف، بازشوی سقف، سرگیری پله، تهویهٔ مکانیکی سرویس‌ها، سازه و آب‌بندی تراس باید بررسی شوند. آکس‌ها مرجع معماری‌اند. اندازهٔ پنجره‌ها و درها عرض پیشنهادی بازشو است. مساحت بخش‌های باز بر اساس تقسیم هندسی محاسبه شده است. مبدأ فایل اتوکد، گوشهٔ چپ پشت همکف است.</details>
+</div>
+<style>
+#views{background:white;border:1px solid #d5dacd;margin:22px 0;padding:16px;border-radius:16px}
+#views .tools{margin:10px 0}
+#exPaper{overflow:auto;direction:ltr;border:1px solid #d5dacd}
+#rotation{width:min(270px,75vw)}
+#views .swatch{display:inline-block;width:20px;height:20px;border:1px solid #0002;border-radius:4px;vertical-align:middle;margin-left:4px}
+@media print{
+body.exPrint main>#tech,body.exPrint #views>:not(#exPaper){display:none!important}
+body.exPrint main>#views,body.exPrint #exPaper{display:block!important;width:420mm!important;height:297mm!important;margin:0!important;padding:0!important;border:none!important;overflow:hidden!important;border-radius:0}
+body.exPrint #exPaper svg{width:420mm!important;height:297mm!important}
+}
+</style>
+<div id="views">
+<div class="row"><h2>حجم، نما و برش</h2><div class="tools" id="exOptions"></div></div>
+<p id="exIdea"></p>
+<div id="exTabs" class="tools"></div>
+<div class="tools"><label id="spin">چرخش حجم <input type="range" min="-180" max="180" value="32" id="rotation" dir="ltr"></label><button id="light">نور شب</button><button id="exZoom">بزرگ‌نمایی</button></div>
+<div id="exPaper"></div>
+<div id="palette" class="tools"></div>
+<div class="row"><span id="exStatus" class="note"></span><div class="tools"><button id="exPrint">چاپ A3</button><button id="exCad">دانلود DXF</button><button class="primary" id="exPdf">دانلود PDF</button></div></div>
+<p class="note">شیت‌های نما و برش در چاپ افقی A3 با اندازهٔ واقعی، مقیاس ۱ به ۵۰ دارند. حجم چرخان برای بررسی فرم است. مقاطع، معماری و شماتیک‌اند. ارتفاع‌ها، ضخامت سقف، جان‌پناه، زهکشی، نور و اتصال نرده پیشنهاد اولیه‌اند و برای اجرا نیاز به بررسی دارند.</p>
 </div>
 <footer class="note"><details><summary>مبنای محاسبات و محدودیت‌های طراحی</summary>
 ابعاد و موقعیت‌ها پیشنهادی‌اند. برای مقایسه، ضلع AB افقی شده و شمال شبکه با فلش مشخص است. اختلاف تراز حدود ۵۰ تا ۶۰ سانتی‌متر است. مسیر دقیق شیب و عرض کوچه برداشت نشده‌اند. مسیر خودرو ۳٫۵ متر و پیاده‌رو ۱٫۵ متر عرض دارند. نوار پیرامون استخر یک متر است. برآورد سطح سبز با نمونه‌برداری روی شبکهٔ ۱۰ سانتی‌متری، پس از کسر سطح بناها، پارکینگ، استخر و دور آن و اجتماع مسیرها انجام می‌شود. درختان نمادین‌اند. پیش‌آمدگی طبقهٔ بالا از مساحت زمین کسر نشده است. ضوابط ساخت، میزان عقب‌نشینی، گردش خودرو، سازهٔ تراس و ایمنی استخر نیازمند بررسی اجرایی‌اند.</details></footer>
@@ -355,6 +377,7 @@ let p=plans[mode],r=boxes(p)[sel],[area,length]=stats(p)
 map.innerHTML=draw(p,mode)
 updateSheet()
 showFloor()
+showExterior()
 $('#title').textContent='ABC'[mode]+'  /  '+modes[mode]
 $('#intro').textContent=notes[mode]
 $('#green').textContent=fa(area)+' م²'
@@ -401,4 +424,4 @@ img.onload=()=>{let cv=document.createElement('canvas');cv.width=2480;cv.height=
 img.onerror=()=>$('#msg').textContent='ساخت تصویر انجام نشد.'
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(plans[mode],mode,false,true).replace('<defs>',()=>'<defs><style>'+document.getElementById('vazirmatn').textContent.replaceAll('&','&amp;')+'</style>').replace('<svg ','<svg width="2480" height="1680" '))
 }
-</script><script src="sheet.js"></script><script src="floors.js"></script><script>render()</script></html>
+</script><script src="sheet.js"></script><script src="floors.js"></script><script src="exterior.js"></script><script>render()</script></html>
