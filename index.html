@@ -147,7 +147,7 @@ input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
 @media(max-width:850px){.layout,.cards{grid-template-columns:1fr}main{padding:10px}article{padding:8px}nav{gap:4px}nav button{min-width:0;padding:7px 4px;font-size:13px;text-align:center}b.code{display:block;margin:0}h1{font-size:20px}header{gap:5px}}
 </style>
 <main>
-<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۴</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="#views">حجم و نما</a> <a href="#floors">پلان طبقات</a> <a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
+<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۵</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="#studio">بازدید سه‌بعدی</a> <a href="#views">حجم و نما</a> <a href="#floors">پلان طبقات</a> <a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
 <nav id="tabs"></nav>
 <div class="compare" hidden id="comparison"><div class="cards"></div></div>
 <div class="layout">
@@ -230,6 +230,30 @@ body.exPrint #exPaper svg{width:420mm!important;height:297mm!important}
 <div id="palette" class="tools"></div>
 <div class="row"><span id="exStatus" class="note"></span><div class="tools"><button id="exPrint">چاپ A3</button><button id="exCad">دانلود DXF</button><button class="primary" id="exPdf">دانلود PDF</button></div></div>
 <p class="note">شیت‌های نما و برش در چاپ افقی A3 با اندازهٔ واقعی، مقیاس ۱ به ۵۰ دارند. حجم چرخان برای بررسی فرم است. مقاطع، معماری و شماتیک‌اند. ارتفاع‌ها، ضخامت سقف، جان‌پناه، زهکشی، نور و اتصال نرده پیشنهاد اولیه‌اند و برای اجرا نیاز به بررسی دارند.</p>
+</div>
+<style>
+#studio{padding:16px;margin:22px 0;background:#fff;border-radius:16px;border:1px solid #d5dacd}
+#studio .tools{margin:10px 0}
+#scene{position:relative;overflow:hidden;border-radius:12px;background:#d9e3dd;aspect-ratio:16/9}
+#scene canvas,#scene img{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#scene:fullscreen{aspect-ratio:auto}
+#scene canvas:active{cursor:grabbing}
+#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#gallery button{padding:0;overflow:hidden;font-size:13px}
+#gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+#studio h3{margin:16px 0 0}
+@media(max-width:600px){#studio{padding:9px}#gallery{grid-template-columns:repeat(2,1fr)}#scene{aspect-ratio:1.08}#studio button{font-size:13px}#scene img{object-fit:contain}}
+</style>
+<div id="studio">
+<div class="row"><h2>بازدید سه‌بعدی باغ‌ویلا</h2><div class="tools" id="sOptions"></div></div>
+<div class="tools" id="cameras"></div>
+<div id="scene"><img src="gallery/A-pool.jpg" loading="lazy" alt="نمای سه‌بعدی ویلا"></div>
+<div class="row"><div id="sStatus" role="status"></div><div class="tools">
+<button id="sLight">نمای شب</button><button id="sReset">بازنشانی دید</button><button id="sFull">تمام‌صفحه</button><button id="sSave" class="primary">ذخیرهٔ تصویر</button></div></div>
+<p class="note">برای چرخش بکشید و برای نزدیک شدن از چرخ ماوس یا دو انگشت استفاده کنید. در دیدهای داخلی و تراس، دوربین در جای خود می‌چرخد. جابه‌جایی عناصر در نقشهٔ بالا روی مدل زنده اعمال می‌شود.</p>
+<h3>گالری جانمایی اولیه</h3>
+<p class="note">تصاویر ثابت از مدل پیشنهادی هر طرح هستند. با انتخاب هر تصویر، نسخهٔ بزرگ آن باز می‌شود. درختان، گیاهان، محیط اطراف و نورپردازی نمایشی‌اند.</p>
+<div id="gallery"></div>
 </div>
 <footer class="note"><details><summary>مبنای محاسبات و محدودیت‌های طراحی</summary>
 ابعاد و موقعیت‌ها پیشنهادی‌اند. برای مقایسه، ضلع AB افقی شده و شمال شبکه با فلش مشخص است. اختلاف تراز حدود ۵۰ تا ۶۰ سانتی‌متر است. مسیر دقیق شیب و عرض کوچه برداشت نشده‌اند. مسیر خودرو ۳٫۵ متر و پیاده‌رو ۱٫۵ متر عرض دارند. نوار پیرامون استخر یک متر است. برآورد سطح سبز با نمونه‌برداری روی شبکهٔ ۱۰ سانتی‌متری، پس از کسر سطح بناها، پارکینگ، استخر و دور آن و اجتماع مسیرها انجام می‌شود. درختان نمادین‌اند. پیش‌آمدگی طبقهٔ بالا از مساحت زمین کسر نشده است. ضوابط ساخت، میزان عقب‌نشینی، گردش خودرو، سازهٔ تراس و ایمنی استخر نیازمند بررسی اجرایی‌اند.</details></footer>
@@ -378,6 +402,7 @@ map.innerHTML=draw(p,mode)
 updateSheet()
 showFloor()
 showExterior()
+window.syncStudio?.()
 $('#title').textContent='ABC'[mode]+'  /  '+modes[mode]
 $('#intro').textContent=notes[mode]
 $('#green').textContent=fa(area)+' م²'
@@ -424,4 +449,4 @@ img.onload=()=>{let cv=document.createElement('canvas');cv.width=2480;cv.height=
 img.onerror=()=>$('#msg').textContent='ساخت تصویر انجام نشد.'
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(plans[mode],mode,false,true).replace('<defs>',()=>'<defs><style>'+document.getElementById('vazirmatn').textContent.replaceAll('&','&amp;')+'</style>').replace('<svg ','<svg width="2480" height="1680" '))
 }
-</script><script src="sheet.js"></script><script src="floors.js"></script><script src="exterior.js"></script><script>render()</script></html>
+</script><script src="sheet.js"></script><script src="floors.js"></script><script src="exterior.js"></script><script>render()</script><script defer src="studio.js"></script></html>
