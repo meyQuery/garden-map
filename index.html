@@ -169,6 +169,26 @@ input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
 </section>
 <section class="note">خانه در سمت مرتفع زمین است. پشت بنا رو به AB پنجره ندارد. خط‌چین طلایی پیش‌آمدگی تراس طبقهٔ بالا را با عمق ۳ متر در جلو و ۱٫۵ متر در طرفین نشان می‌دهد.</section>
 </aside></div>
+<style>
+#tech{margin-top:20px;padding:16px;background:white;border:1px solid #dce0d4;border-radius:16px}
+#paper{overflow:auto;margin-top:12px;border:1px solid #c5ccc6;direction:ltr}
+#paper svg{background:white}
+#tech .note{margin-top:8px}
+@page{size:420mm 297mm;margin:0}
+@media print{
+html,body,main,#tech,#paper{margin:0!important;padding:0!important;max-width:none!important;border:0!important;width:420mm!important;height:297mm!important;overflow:hidden!important;border-radius:0!important}
+main>:not(#tech),#tech>:not(#paper){display:none!important}
+#paper svg{width:420mm!important;height:297mm!important;print-color-adjust:exact}
+}
+</style>
+<div id="tech">
+<div class="row"><h2 id="sheetTitle"></h2><div class="tools">
+<button id="zoom">بزرگ‌نمایی</button><button onclick="window.print()">چاپ A3</button>
+<button id="cad">دانلود DXF</button><button id="pdf" class="primary">دانلود PDF</button></div></div>
+<p class="note">پیش‌نویس معماری برای بررسی مهندس · بدون تأیید رسمی · چاپ افقی A3 در اندازهٔ واقعی ۱۰۰٪، بدون حاشیه و سربرگ</p>
+<div id="paper"></div>
+<p class="note" id="statusTech" role="status">واحد فایل اتوکد متر است. مبدأ محلی A و جهت مثبت Y به سمت بالای شیت است. اندازه‌ها به‌صورت خط و متن صادر می‌شوند.</p>
+</div>
 <footer class="note"><details><summary>مبنای محاسبات و محدودیت‌های طراحی</summary>
 ابعاد و موقعیت‌ها پیشنهادی‌اند. برای مقایسه، ضلع AB افقی شده و شمال شبکه با فلش مشخص است. اختلاف تراز حدود ۵۰ تا ۶۰ سانتی‌متر است. مسیر دقیق شیب و عرض کوچه برداشت نشده‌اند. مسیر خودرو ۳٫۵ متر و پیاده‌رو ۱٫۵ متر عرض دارند. نوار پیرامون استخر یک متر است. برآورد سطح سبز با نمونه‌برداری روی شبکهٔ ۱۰ سانتی‌متری، پس از کسر سطح بناها، پارکینگ، استخر و دور آن و اجتماع مسیرها انجام می‌شود. درختان نمادین‌اند. پیش‌آمدگی طبقهٔ بالا از مساحت زمین کسر نشده است. ضوابط ساخت، میزان عقب‌نشینی، گردش خودرو، سازهٔ تراس و ایمنی استخر نیازمند بررسی اجرایی‌اند.</details></footer>
 </main>
@@ -312,6 +332,7 @@ function walkLength([[x,y],,[u,v]]){return u-3-x-6+Math.abs(v-y)}
 function render(){
 let p=plans[mode],r=boxes(p)[sel],[area,length]=stats(p)
 map.innerHTML=draw(p,mode)
+updateSheet()
 $('#title').textContent='ABC'[mode]+'  /  '+modes[mode]
 $('#intro').textContent=notes[mode]
 $('#green').textContent=fa(area)+' م²'
@@ -358,5 +379,4 @@ img.onload=()=>{let cv=document.createElement('canvas');cv.width=2480;cv.height=
 img.onerror=()=>$('#msg').textContent='ساخت تصویر انجام نشد.'
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(plans[mode],mode,false,true).replace('<defs>',()=>'<defs><style>'+document.getElementById('vazirmatn').textContent.replaceAll('&','&amp;')+'</style>').replace('<svg ','<svg width="2480" height="1680" '))
 }
-render()
-</script></html>
+</script><script src="sheet.js"></script><script>render()</script></html>
