@@ -1,13 +1,13 @@
 // A3 sheet in millimetres. Geometry is shared by the SVG and model-space DXF.
 const paper=$('#paper'),num=v=>v.toFixed(2),X=x=>30+x*5,Y=y=>58+y*5
 let enlarged=false
-function sheet(p,m,cad=false){
+function sheet(p,m,cad=false,floor=null){
 const key='ABC'[m], ink='#142f38',grey='#527078',accent='#176760',rust='#984327'
 let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" font-family="Vazirmatn,sans-serif" direction="ltr" aria-label="پلان جانمایی '+key+'"><defs><pattern id="diag" width="2.6" height="2.6" patternUnits="userSpaceOnUse"><path d="M0 2.6L2.6 0" stroke="#93aaa8" stroke-width=".15"/></pattern></defs>'
 const entities=[],layers=new Set(['0'])
 let layer='FRAME'
 function entity(kind,...args){if(cad){layers.add(layer);entities.push(0,kind,8,layer,...args)}}
-const pt=(x,y,n=0)=>[10+n,((x-30)/5).toFixed(6),20+n,((58-y)/5).toFixed(6)]
+const pt=(x,y,n=0)=>floor?[10+n,((x-39)/20).toFixed(6),20+n,((62-y)/20).toFixed(6)]:[10+n,((x-30)/5).toFixed(6),20+n,((58-y)/5).toFixed(6)]
 function line(x,y,a,b,w=.2,color=ink,dash=''){
  svg+='<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+(dash||'none')+'"/>'
  if(cad&&dash){
@@ -39,7 +39,7 @@ function poly(points,fill='none',w=.22,color=ink,dash=''){
 function rect(x,y,w,h,...style){poly([[x,y],[x+w,y],[x+w,y+h],[x,y+h]],...style)}
 function text(x,y,t,size=3.1,color=ink,angle=0,en=t,bold=false){
  svg+='<text transform="translate('+x+' '+y+') rotate('+angle+')" text-anchor="middle" y=".31em" font-size="'+size+'" fill="'+color+'" font-weight="'+(bold?700:400)+'">'+t+'</text>'
- if(cad)entity('TEXT',...pt(x,y),40,size*.15,1,String(en),50,-angle,72,1,73,2,...pt(x,y,1))
+ if(cad)entity('TEXT',...pt(x,y),40,size*(floor?.0375:.15),1,String(en),50,-angle,72,1,73,2,...pt(x,y,1))
 }
 function dim(x,y,a,b,off,value){
  const l=Math.hypot(a-x,b-y),u=(a-x)/l,v=(b-y)/l
@@ -58,6 +58,9 @@ function dim(x,y,a,b,off,value){
 rect(8,8,404,281,'white',.55)
 line(309,8,309,253,.45)
 line(8,253,412,253,.5)
+if(floor){
+ floorDrawing(m,floor,{line,rect,poly,dim,text,layer:name=>layer=name,ink,grey,accent,rust})
+}else{
 let [[x,y],[a,b],[u,v],[g,h]]=p,rs=boxes(p),{deck,walk}=geometry(p)
 function box([l,t,w,h],...style){rect(X(l-w/2),Y(t-h/2),w*5,h*5,...style)}
 function plot(points,...args){poly(points.map(([l,t])=>[X(l),Y(t)]),...args)}
@@ -83,8 +86,8 @@ text(136,26,'باغ مجاور  ·  بالادست',3.5,grey,0,'ADJOINING GARDEN
 text(177,240,'باغ مجاور  ·  پایین‌دست',3.5,grey,0,'ADJOINING GARDEN / LOW SIDE')
 text(29,148,'باغ مجاور',3.4,grey,76,'GARDEN')
 layer='TERRACE'
-box([x,y+1.5,15,10.5],'none',.35,rust,'2 1')
-text(X(x),Y(y+5.25),'تراس طبقهٔ بالا',3.1,rust,0,'UPPER TERRACE')
+box([x,y+.25,12.5,8],'none',.35,rust,'2 1')
+text(X(x),Y(y+5.35),'تراس طبقهٔ بالا',3.1,rust,0,'UPPER TERRACE')
 layer='DECK'
 if(cad){
  box(deck,'none',.25)
@@ -151,7 +154,7 @@ table(82.5,['AB','BD','CD','AC'],rs.map(margins))
 table(136.5,['X','Y'],p.map(([x,y])=>[x,-y]))
 heading(176,'راهنما و مبنای ترسیم','LEGEND / ASSUMPTIONS')
 ;[
-['خط‌چین آجری، لبهٔ تراس پیشنهادی','DASHED / TERRACE 3 m FRONT + 1.5 m SIDES'],
+['خط‌چین آجری، لبهٔ تراس پیشنهادی','DASHED / TERRACE 2 m FRONT + 1.1 m SIDES'],
 ['هاشور، کف‌سازی و سقف آلاچیق','HATCH / PAVING AND GAZEBO'],
 ['آکس‌ها بر لبهٔ بنا و صرفاً برای جانمایی‌اند','SETTING-OUT AXES ONLY'],
 ['عرض پیاده‌رو ۱٫۵ و مسیر خودرو ۳٫۵ متر','WALK 1.50 m / DRIVE 3.50 m'],
@@ -170,6 +173,7 @@ text(242,264,'پلان جانمایی باغ‌ویلا',5.1,ink,0,'GARDEN VILLA
 text(242,278,'مبنای ترسیم، عکس نقشه و توضیحات مالک',3.25,grey,0,'SOURCE / SURVEY PHOTO AND VOICE NOTE')
 text(360,264,modes[m],5,accent,0,['ORIGINAL','VIEW','PRIVACY'][m],true)
 text(360,278,'گزینهٔ '+key,3.8,ink,0,'OPTION '+key)
+}
 if(!cad)return svg+'</svg>'
 const dxf=[0,'SECTION',2,'HEADER',9,'$ACADVER',1,'AC1009',9,'$EXTMIN',10,-5,20,-47,9,'$EXTMAX',10,77,20,11,0,'ENDSEC',0,'SECTION',2,'TABLES',0,'TABLE',2,'LAYER',70,layers.size]
 for(let name of layers)dxf.push(0,'LAYER',2,name,70,0,62,7,6,'CONTINUOUS')
@@ -202,19 +206,20 @@ function a3jpeg(jpeg,w,h){
  parts.push('xref\n0 6\n0000000000 65535 f \n',...offsets.map(i=>String(i).padStart(10,'0')+' 00000 n \n'),'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n')
  return new Blob(parts,{type:'application/pdf'})
 }
-$('#pdf').onclick=async()=>{
- const button=$('#pdf'),i=mode,w=4960,h=3508
+$('#pdf').onclick=()=>saveDrawing($('#pdf'),sheet(plans[mode],mode),'site-'+'ABC'[mode])
+async function saveDrawing(button,source,name){
+ const w=4960,h=3508
  button.disabled=true
  try{
  const img=new Image()
  let font=$('#vazirmatn').textContent.replaceAll('&','&amp;')
- let markup=sheet(plans[i],i).replace('<svg ','<svg width="'+w+'" height="'+h+'" ').replace('<defs>',()=>'<defs><style>'+font+'</style>')
+ let markup=source.replace('<svg ','<svg width="'+w+'" height="'+h+'" ').replace('<defs>',()=>'<defs><style>'+font+'</style>')
  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(markup)
  await img.decode()
  let canvas=document.createElement('canvas');canvas.width=w;canvas.height=h
  let ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0)
  let jpeg=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.98))
- download(a3jpeg(jpeg,w,h),'site-'+'ABC'[i]+'.pdf')
- }catch(e){$('#statusTech').textContent='ساخت PDF انجام نشد. از چاپ A3 و ذخیره به صورت PDF استفاده کنید.'}
+ download(a3jpeg(jpeg,w,h),name+'.pdf')
+ }catch(e){$(button.id==='pdf'?'#statusTech':'#floorStatus').textContent='ساخت PDF انجام نشد. از چاپ A3 و ذخیره به صورت PDF استفاده کنید.'}
  finally{button.disabled=false}
 }

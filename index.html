@@ -147,7 +147,7 @@ input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
 @media(max-width:850px){.layout,.cards{grid-template-columns:1fr}main{padding:10px}article{padding:8px}nav{gap:4px}nav button{min-width:0;padding:7px 4px;font-size:13px;text-align:center}b.code{display:block;margin:0}h1{font-size:20px}header{gap:5px}}
 </style>
 <main>
-<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۲</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
+<header><div><small>باغ‌ویلا ‌ / ‌ مرحلهٔ ۰۳</small><h1>جانمایی در زمین باغ</h1></div><div class="tools"><a href="#floors">پلان طبقات</a> <a href="base.html">نقشهٔ پایه</a><button id="compare">مقایسهٔ سه طرح</button><button class="primary" id="png">ذخیرهٔ تصویر</button></div></header>
 <nav id="tabs"></nav>
 <div class="compare" hidden id="comparison"><div class="cards"></div></div>
 <div class="layout">
@@ -167,7 +167,7 @@ input{accent-color:#286149}#layers{display:flex;gap:3px 14px;flex-wrap:wrap}
 <div id="dist"></div><div id="msg" role="status"></div>
 <button id="reset">بازگشت به طرح اولیه</button> <button id="undo">واگرد</button>
 </section>
-<section class="note">خانه در سمت مرتفع زمین است. پشت بنا رو به AB پنجره ندارد. خط‌چین طلایی پیش‌آمدگی تراس طبقهٔ بالا را با عمق ۳ متر در جلو و ۱٫۵ متر در طرفین نشان می‌دهد.</section>
+<section class="note">خانه در سمت مرتفع زمین است. پشت بنا رو به AB پنجره ندارد. خط‌چین طلایی حد بیرونی تراس طبقهٔ بالا را با عمق ۲ متر در جلو و ۱٫۱ متر در طرفین نشان می‌دهد.</section>
 </aside></div>
 <style>
 #tech{margin-top:20px;padding:16px;background:white;border:1px solid #dce0d4;border-radius:16px}
@@ -188,6 +188,26 @@ main>:not(#tech),#tech>:not(#paper){display:none!important}
 <p class="note">پیش‌نویس معماری برای بررسی مهندس · بدون تأیید رسمی · چاپ افقی A3 در اندازهٔ واقعی ۱۰۰٪، بدون حاشیه و سربرگ</p>
 <div id="paper"></div>
 <p class="note" id="statusTech" role="status">واحد فایل اتوکد متر است. مبدأ محلی A و جهت مثبت Y به سمت بالای شیت است. اندازه‌ها به‌صورت خط و متن صادر می‌شوند.</p>
+</div>
+<style>
+#floors{margin-top:22px;border-radius:16px;padding:17px;background:#fff;border:1px solid #d5dacd}
+#floors p{margin:10px 0}
+#floorPaper{direction:ltr;overflow:auto;border:1px solid #dce0d4;margin:14px 0}
+#floors .tools{margin-top:8px}
+@media print{
+body.floorPrint main>#tech,body.floorPrint #floors>:not(#floorPaper){display:none!important}
+body.floorPrint main>#floors,body.floorPrint #floorPaper{display:block!important;width:420mm!important;height:297mm!important;margin:0!important;padding:0!important;border:none!important;overflow:hidden!important;border-radius:0}
+body.floorPrint #floorPaper svg{width:420mm!important;height:297mm!important}
+}
+</style>
+<div id="floors">
+<div class="row"><h2>پلان معماری طبقات</h2><div class="tools" id="choices"></div></div>
+<p id="concept"></p>
+<div class="tools"><button id="lower">همکف</button><button id="upper">طبقهٔ بالا</button><button id="furnish">مبلمان‌شده</button><button id="technical">فنی</button><button id="magnify">بزرگ‌نمایی</button></div>
+<div id="floorPaper"></div>
+<div class="row"><div id="floorStatus" role="status"></div><div class="tools"><button id="printFloor">چاپ A3</button><button id="floorCad">دانلود DXF</button><button class="primary" id="floorPdf">دانلود PDF</button></div></div>
+<p class="note">طبقهٔ بالا با احتساب پله و دیوارها ۶۱٫۸ مترمربع فضای بسته دارد. تراس ۳۸٫۲ مترمربعی شامل بخش جلویی به عمق ۲ متر و دو بازوی ۱٫۱ متری است. شیت در اندازهٔ واقعی A3 مقیاس ۱ به ۵۰ دارد. خروجی مربوط به نمای انتخاب‌شده است.</p>
+<details class="note"><summary>فرض‌های معماری و محدودیت‌ها</summary>دوبلکس با دو اتاق‌خواب، ارتفاع طبقه ۳٫۰۶ متر، پلهٔ دو بازو با ۱۸ ارتفاع ۱۷ سانتی‌متری و کف ۲۸ سانتی‌متری فرض شده است. تراز کف، بازشوی سقف، سرگیری پله، تهویهٔ مکانیکی سرویس‌ها، سازه و آب‌بندی تراس باید بررسی شوند. آکس‌ها مرجع معماری‌اند. اندازهٔ پنجره‌ها و درها عرض پیشنهادی بازشو است. مساحت بخش‌های باز بر اساس تقسیم هندسی محاسبه شده است. مبدأ فایل اتوکد، گوشهٔ چپ پشت همکف است.</details>
 </div>
 <footer class="note"><details><summary>مبنای محاسبات و محدودیت‌های طراحی</summary>
 ابعاد و موقعیت‌ها پیشنهادی‌اند. برای مقایسه، ضلع AB افقی شده و شمال شبکه با فلش مشخص است. اختلاف تراز حدود ۵۰ تا ۶۰ سانتی‌متر است. مسیر دقیق شیب و عرض کوچه برداشت نشده‌اند. مسیر خودرو ۳٫۵ متر و پیاده‌رو ۱٫۵ متر عرض دارند. نوار پیرامون استخر یک متر است. برآورد سطح سبز با نمونه‌برداری روی شبکهٔ ۱۰ سانتی‌متری، پس از کسر سطح بناها، پارکینگ، استخر و دور آن و اجتماع مسیرها انجام می‌شود. درختان نمادین‌اند. پیش‌آمدگی طبقهٔ بالا از مساحت زمین کسر نشده است. ضوابط ساخت، میزان عقب‌نشینی، گردش خودرو، سازهٔ تراس و ایمنی استخر نیازمند بررسی اجرایی‌اند.</details></footer>
@@ -219,9 +239,9 @@ return {deck,walk,car,hard:[...boxes(p),deck,car,...walk]}
 function valid(p){
 let {deck,walk,car}=geometry(p),q=boxes(p);q[1]=deck
 let [[x,y],[a,b],[u,v],[g,h]]=p
-if(u-3<x+7.5||b-3<y+6.75||car[2]<1||Math.abs(v-6.35)>Math.min(1.5,car[2]/2)||Math.abs(g-a)<7.75&&h<=b+5.75)return false
+if(u-3<x+7.5||b-3<y+5.25||car[2]<1||Math.abs(v-6.35)>Math.min(1.5,car[2]/2)||Math.abs(g-a)<7.75&&h<=b+5.75)return false
 if(q.some((r,i)=>Math.min(...margins(r))<0||q.slice(i+1).some(t=>overlap(r,t))))return false
-if(Math.min(...margins([x,y+1.5,15,10.5]))<0||q.slice(1).some(r=>overlap(r,[x,y+1.5,15,10.5])))return false
+if(Math.min(...margins([x,y+.25,12.5,8]))<0||q.slice(1).some(r=>overlap(r,[x,y+.25,12.5,8])))return false
 return !walk.some(r=>Math.min(...margins(r))<0||q.some(t=>overlap(r,t)))&&!q.some((t,i)=>i!==2&&overlap(t,car))
 }
 const clone=p=>JSON.parse(JSON.stringify(p))
@@ -259,7 +279,7 @@ if(on[2]){
 let trees=[]
 function tree(tx,ty,r){
 let zone=[tx,ty,2*r+.35,2*r+.35]
-if(Math.min(...margins(zone))<0||hard.some(t=>overlap(zone,t))||trees.some(t=>overlap(zone,t))||overlap(zone,[x,y+1.5,15,10.5])||Math.abs(tx-x)<4.2&&ty>y)return
+if(Math.min(...margins(zone))<0||hard.some(t=>overlap(zone,t))||trees.some(t=>overlap(zone,t))||overlap(zone,[x,y+.25,12.5,8])||Math.abs(tx-x)<4.2&&ty>y)return
 trees.push(zone)
 let n=trees.length
 out+='<g transform="translate('+tx+' '+ty+') scale('+r+')"><ellipse cx=".27" cy=".35" rx="1" ry=".96" fill="#546746" opacity=".19"/><circle r="1" fill="'+['#517e52','#76934a','#406f50'][n%3]+'"/><circle cx="-.14" cy="-.14" r=".78" fill="'+['#78a367','#a4b95d','#68905c'][n%3]+'"/><path d="M-.72 0Q-.72 -.68 0 -.72" stroke="#c3d98d" stroke-width=".17" fill="none" opacity=".67"/></g>'
@@ -300,10 +320,6 @@ for(let j=0;j<3;j++)path('M'+(a-3.63+j*.32)+' '+(b-1.77)+'v3.54','#98e4df',.14)
 label(a,b-.45,'استخر',1.12,'#103e49')
 if(on[0])label(a,b+.78,'۸ × ۴',.88,'#103e49')
 end(1)
-if(on[1]){
-path('M'+(x-6.75)+' '+(y-3.75)+'v9.75h13.5v-9.75','#e8c993',1.5)
-path('M'+(x-7.5)+' '+(y-3.75)+'v10.5h15v-10.5','#ae722e',.14,'stroke-dasharray=".38 .2"')
-label(x,y+5.95,'تراس سه‌طرفه',.94,'#794716')}
 start(0)
 rect([x+.29,y+.34,12,7.5],'#263f3433')
 rect([x,y,12,7.5],'#2d554a')
@@ -311,6 +327,11 @@ rect([x,y,11.35,6.85],'#396657',0,'stroke="#87a093" stroke-width=".07"')
 label(x,y-.48,'ویلا',1.45,'white')
 if(on[0])label(x,y+1.18,'۱۲ × ۷٫۵',1.02,'#eee8cd')
 path('M'+(x-5.3)+' '+(y+3.61)+'h10.6','#a5d9d2',.21)
+if(on[1]){
+path('M'+(x-5.7)+' '+(y-3.75)+'v7h11.4v-7','#e8c993',1.1)
+rect([x,y+3.25,12.5,2],'#eed4a4')
+path('M'+(x-6.25)+' '+(y-3.75)+'v8h12.5v-8','#ae722e',.14,'stroke-dasharray=".38 .2"')
+label(x,y+3.25,'تراس سه‌طرفه',.94,'#794716')}
 end(0)
 if(on[0]){
 sides.forEach(([a,b,n,t,l],i)=>{
@@ -333,6 +354,7 @@ function render(){
 let p=plans[mode],r=boxes(p)[sel],[area,length]=stats(p)
 map.innerHTML=draw(p,mode)
 updateSheet()
+showFloor()
 $('#title').textContent='ABC'[mode]+'  /  '+modes[mode]
 $('#intro').textContent=notes[mode]
 $('#green').textContent=fa(area)+' م²'
@@ -379,4 +401,4 @@ img.onload=()=>{let cv=document.createElement('canvas');cv.width=2480;cv.height=
 img.onerror=()=>$('#msg').textContent='ساخت تصویر انجام نشد.'
 img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(draw(plans[mode],mode,false,true).replace('<defs>',()=>'<defs><style>'+document.getElementById('vazirmatn').textContent.replaceAll('&','&amp;')+'</style>').replace('<svg ','<svg width="2480" height="1680" '))
 }
-</script><script src="sheet.js"></script><script>render()</script></html>
+</script><script src="sheet.js"></script><script src="floors.js"></script><script>render()</script></html>
