@@ -8,11 +8,33 @@
     body { margin: 0 auto; max-width: 1440px; background: #fffefa; text-align: center; font: 16px Tahoma, sans-serif; }
     img { display: block; width: 100%; height: auto; }
     a { display: inline-block; padding: 14px; color: #106f64; text-underline-offset: 4px; }
-    @media print { a { display: none; } }
+    section { border-top: 1px solid #d5e4e0; color: #203d3a; margin: 0 3% 3%; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; padding: 18px 0; }
+    h2 { font-size: 19px; margin: 0; }
+    p { margin: 5px 0 0; color: #4c6864; font-size: 14px; line-height: 1.8; }
+    button { font: inherit; font-size: 14px; color: #106f64; background: transparent; border: 1px solid #bed3cd; border-radius: 6px; padding: 10px 14px; white-space: nowrap; cursor: pointer; }
+    button:hover { background: #e7f4ee; }
+    canvas { display: block; width: 100%; height: clamp(320px, 70svh, 800px); background: #f1f5f2; cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline: 2px solid #106f64; }
+    @media (max-width: 640px) { canvas { height: min(105vw, 65svh); } }
+    @media print { a, section { display: none; } }
   </style>
 </head>
 <body>
   <a href="Garden-Two-Units.pdf" download>دانلود نقشه‌ها (PDF)</a>
   <img src="Garden-Two-Units.png" width="3000" height="2122" alt="پلان همکف ۹۰ متری در سمت راست و طبقهٔ اول ۱۰۰ متری با تراس در سمت چپ، روی سکوی ۱٫۲۰ متری">
+  <section id="view" aria-labelledby="model-title">
+    <header>
+      <div>
+        <h2 id="model-title">نمای سه‌بعدی ساختمان</h2>
+        <p id="guide">برای چرخاندن ساختمان، با موس یا انگشت روی مدل بکشید.</p>
+      </div>
+      <button id="reset" type="button">نمای اولیه</button>
+    </header>
+    <canvas id="model" tabindex="0" aria-label="مدل سه‌بعدی دو واحد، قابل چرخش با کلیدهای جهت‌نما" aria-describedby="guide"></canvas>
+  </section>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="model.js"></script>
 </body>
 </html>
