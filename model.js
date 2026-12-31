@@ -4,6 +4,7 @@
   const reset = document.getElementById('reset');
   const guide = document.getElementById('guide');
   const defaultGuide = guide.textContent;
+  const houseButton = document.getElementById('house');
   const roofButton = document.getElementById('roof');
   const upperButton = document.getElementById('upper');
   let renderer;
@@ -234,6 +235,89 @@
   const canopy=block(1.30,-2.85,6.80,6.02,2.85,0.13,roof);
   canopy.rotation.x=-0.08;
 
+  // Local metres from A, with AB horizontal, as in the original site sheets.
+  // Keep the house in its plan coordinates, shifting the parcel around it.
+  const site = new THREE.Group();
+  scene.add(site);
+  layer=site;
+  const houseX=17, houseZ=4.35;
+  site.position.set(-houseX,0,-houseZ);
+  const lengthAB=Math.hypot(41.94,7.11);
+  const [A,B,D,C]=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]]
+    .map(([x,z])=>[(41.94*x+7.11*z)/lengthAB,(41.94*z-7.11*x)/lengthAB]);
+  const boundaryX=z=>B[0]+(D[0]-B[0])*z/D[1];
+  const gateStart=[boundaryX(4.6),4.6], gateEnd=[boundaryX(8.1),8.1];
+  const gateLabel=document.getElementById('gate');
+  const gatePoint=new THREE.Vector3(boundaryX(6.35)-houseX,1.3,6.35-houseZ);
+  const gatePosts=[gateStart,gateEnd].map(([x,z])=>new THREE.Vector3(x-houseX,2.05,z-houseZ));
+
+  function footprint(points, bottom, top, color) {
+    const shape=new THREE.Shape(points.map(([x,z])=>new THREE.Vector2(x,-z)));
+    const part=mesh(new THREE.ExtrudeGeometry(shape,{depth:top-bottom,bevelEnabled:false}),color);
+    part.rotation.x=-Math.PI/2;
+    part.position.y=bottom;
+    part.castShadow=false;
+    return part;
+  }
+  // Schematic level site. No surveyed contour lines are available.
+  footprint([A,B,D,C],-0.34,0,0xb9cfa9);
+  const roadB=[B[0]+3.6,B[1]], roadD=[D[0]+3.6,D[1]];
+  footprint([B,roadB,roadD,D],-0.16,-0.01,0xc9cfcb);
+  function border([x,z],[x2,z2]) {
+    const width=Math.hypot(x2-x,z2-z);
+    const m=mesh(cube,0x557868);
+    m.position.set((x+x2)/2,0.11,(z+z2)/2);
+    m.scale.set(width,0.22,0.16);
+    m.rotation.y=-Math.atan2(z2-z,x2-x);
+  }
+  border(A,B);
+  border(B,gateStart);
+  border(gateEnd,D);
+  border(D,C);
+  border(C,A);
+  for(const [x,z] of [gateStart,gateEnd]) block(x-0.22,z-0.22,0,0.44,0.44,2.05,0xab7044);
+
+  // The short approach bends towards the bottom step at the rear entrance.
+  const path=0xe6dcc6;
+  const entryX=houseX+9.36, entryZ=houseZ-0.65;
+  footprint([gateStart,gateEnd,[39,8.1],[39,4.6]],0,0.025,path);
+  footprint([[39,5.6],[30.4,5.6],[28.4,entryZ-0.75],[entryX,entryZ-0.75],
+    [entryX,entryZ+0.75],[27.65,entryZ+0.75],[29.65,7.1],[39,7.1]],0,0.025,path);
+
+  // Original A centre line at x=22. The 8 x 4 pool clears the deeper new house.
+  const poolX=22, poolZ=20;
+  block(poolX-5,poolZ-3,0,10,6,0.045,path);
+  block(poolX-4.15,poolZ-2.15,0.045,8.30,4.30,0.07,0xfaf9ee);
+  block(poolX-4,poolZ-2,0.115,8,4,0.025,0x42aecb);
+
+  const siteCenter=new THREE.Vector3((A[0]+B[0]+C[0]+D[0])/4-houseX,0,
+    (A[1]+B[1]+C[1]+D[1])/4-houseZ);
+  const corners=[A,roadB,roadD,C].map(([x,z])=>new THREE.Vector3(x-houseX,0,z-houseZ));
+  const bounds=[...corners,...gatePosts,new THREE.Vector3(0,8.8,4.5),new THREE.Vector3(10,8.8,4.5)];
+  const projected=new THREE.Vector3();
+  function frameSite(aspect) {
+    // Fit the projected parcel for both portrait and landscape screens.
+    camera.updateMatrixWorld();
+    let half=0;
+    for(const point of bounds) {
+      projected.copy(point).applyMatrix4(camera.matrixWorldInverse);
+      half=Math.max(half,Math.abs(projected.x)/aspect,Math.abs(projected.y));
+    }
+    return Math.max(half*1.12,12);
+  }
+  function markGate() {
+    projected.copy(gatePoint).project(camera);
+    const w=canvas.clientWidth, h=canvas.clientHeight;
+    const x=(1+projected.x)*w/2, y=(1-projected.y)*h/2;
+    const top=Math.min(...gatePosts.map(post=>(1-projected.copy(post).project(camera).y)*h/2));
+    const left=clamp(x,41,w-41), bottom=Math.max(30,top-8);
+    gateLabel.hidden=x<10 || x>w-10 || y<bottom || y>h;
+    gateLabel.style.left=left+'px';
+    gateLabel.style.top=bottom+'px';
+    gateLabel.style.setProperty('--stem',(y-bottom)+'px');
+    gateLabel.style.setProperty('--offset',(x-left)+'px');
+  }
+
   const target = new THREE.Vector3(5, 3.9, 4.2);
   const clamp = THREE.MathUtils.clamp;
   let angle, elevation, zoom, frame;
@@ -244,12 +328,14 @@
       const aspect=canvas.clientWidth/canvas.clientHeight;
       const span=roofGroup.visible ? 15.6+3.3*Math.max(0,Math.sin(elevation)-0.4)
         : (groundOnly ? 16.8 : 18.4);
-      const h=Math.max(span,19.5/aspect)/(zoom*2);
+      const radius=site.visible ? 60 : 35;
+      const distance=radius*Math.cos(elevation);
+      camera.position.set(distance*Math.sin(angle),radius*Math.sin(elevation),distance*Math.cos(angle)).add(target);
+      camera.lookAt(target);
+      const h=(site.visible ? frameSite(aspect) : Math.max(span,19.5/aspect)/2)/zoom;
       Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
       camera.updateProjectionMatrix();
-      const distance=35*Math.cos(elevation);
-      camera.position.set(distance*Math.sin(angle),35*Math.sin(elevation),distance*Math.cos(angle)).add(target);
-      camera.lookAt(target);
+      if(site.visible) markGate();
       renderer.render(scene,camera);
     });
   }
@@ -259,9 +345,15 @@
     roofGroup.visible=!groundOnly && !removeRoof;
     roofButton.setAttribute('aria-pressed',String(removeRoof && !groundOnly));
     upperButton.setAttribute('aria-pressed',String(groundOnly));
-    guide.textContent=roofGroup.visible ? defaultGuide :
+    ground.visible=!site.visible;
+    gateLabel.hidden=!site.visible;
+    reset.setAttribute('aria-pressed',String(site.visible));
+    houseButton.setAttribute('aria-pressed',String(!site.visible && roofGroup.visible));
+    guide.textContent=site.visible ? defaultGuide : roofGroup.visible ?
+      'برای چرخاندن ساختمان، با موس یا انگشت بکشید.' :
       (groundOnly ? 'داخل همکف' : 'داخل طبقهٔ اول') + '، برای تغییر زاویه روی مدل بکشید.';
-    target.y=groundOnly ? 2.04 : removeRoof ? 3.60 : 3.9;
+    if(site.visible) target.copy(siteCenter);
+    else target.set(5,groundOnly ? 2.04 : removeRoof ? 3.60 : 3.9,4.2);
     // Use higher lighting inside, and invalidate shadows from hidden parts.
     sun.position.y=roofGroup.visible ? 22 : 52;
     sun.shadow.camera.far=80;
@@ -270,6 +362,7 @@
     refresh();
   }
   function toggleFloor(isGround) {
+    site.visible=false;
     const wasClosed=roofGroup.visible;
     if (isGround) groundOnly=!groundOnly;
     else {
@@ -281,7 +374,7 @@
       elevation=1.33;
       zoom=1;
     } else if (!groundOnly && !removeRoof) {
-      home();
+      viewHouse();
       return;
     }
     showLayers();
@@ -289,6 +382,15 @@
   roofButton.addEventListener('click',()=>toggleFloor(false));
   upperButton.addEventListener('click',()=>toggleFloor(true));
   function home() {
+    site.visible=true;
+    removeRoof=groundOnly=false;
+    angle=0.36;
+    elevation=0.76;
+    zoom=1;
+    showLayers();
+  }
+  function viewHouse() {
+    site.visible=false;
     removeRoof=groundOnly=false;
     angle=0.63;
     elevation=0.39;
@@ -302,7 +404,7 @@
   }
   function orbit(dx,dy,scale=1) {
     angle-=dx;
-    elevation=clamp(elevation+dy,0.03,1.52);
+    elevation=clamp(elevation+dy,site.visible ? 0.18 : 0.03,1.52);
     zoom=clamp(zoom*scale,0.67,2.4);
     refresh();
   }
@@ -344,6 +446,7 @@
     e.preventDefault();
   });
   reset.addEventListener('click',home);
+  houseButton.addEventListener('click',viewHouse);
   canvas.addEventListener('webglcontextrestored',()=>{
     renderer.shadowMap.needsUpdate=true;
     resize();

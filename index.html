@@ -16,6 +16,9 @@
     button:hover { background: #e7f4ee; }
     .controls { display: flex; gap: 8px; align-items: center; }
     button[aria-pressed="true"] { color: white; background: #106f64; border-color: #106f64; }
+    .viewer { position: relative; overflow: hidden; }
+    #gate { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: #80522e; color: white; font-size: 13px; padding: 5px 10px; white-space: nowrap; border-radius: 5px; }
+    #gate::after { content: ""; position: absolute; left: calc(50% + var(--offset)); top: 100%; height: var(--stem); border-left: 2px solid #80522e; }
     canvas { display: block; width: 100%; height: clamp(320px, 70svh, 800px); background: #f1f5f2; cursor: grab; touch-action: none; }
     canvas:active { cursor: grabbing; }
     canvas:focus-visible { outline: 2px solid #106f64; }
@@ -34,18 +37,22 @@
   <section id="view" aria-labelledby="model-title">
     <header>
       <div>
-        <h2 id="model-title">نمای سه‌بعدی ساختمان</h2>
-        <p id="guide">برای چرخاندن ساختمان، با موس یا انگشت روی مدل بکشید.</p>
+        <h2 id="model-title">نمای سه‌بعدی باغ و ساختمان</h2>
+        <p id="guide">جانمایی پیشنهادی روی نقشهٔ زمین. برای چرخاندن، با موس یا انگشت بکشید.</p>
       </div>
       <div class="controls">
+        <button id="reset" type="button" aria-pressed="true" aria-controls="model">نمای باغ</button>
+        <button id="house" type="button" aria-pressed="false" aria-controls="model">ساختمان</button>
         <button id="roof" type="button" aria-pressed="false" aria-controls="model">بدون سقف</button>
         <button id="upper" type="button" aria-pressed="false" aria-controls="model">فقط همکف</button>
-        <button id="reset" type="button" aria-controls="model">نمای اولیه</button>
       </div>
     </header>
-    <canvas id="model" tabindex="0" aria-label="مدل سه‌بعدی دو واحد، قابل چرخش با کلیدهای جهت‌نما" aria-describedby="guide"></canvas>
+    <div class="viewer">
+      <canvas id="model" tabindex="0" aria-label="باغ، ورودی، ساختمان دو واحدی و استخر، قابل چرخش با کلیدهای جهت‌نما" aria-describedby="guide"></canvas>
+      <span id="gate" hidden>ورودی باغ</span>
+    </div>
   </section>
   <script defer src="vendor/three.min.js"></script>
-  <script defer src="model.js?v=2"></script>
+  <script defer src="model.js?v=3"></script>
 </body>
 </html>
