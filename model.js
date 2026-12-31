@@ -7,13 +7,15 @@
   const houseButton = document.getElementById('house');
   const roofButton = document.getElementById('roof');
   const upperButton = document.getElementById('upper');
+  const plinthButton = document.getElementById('plinth');
+  const parkingButton = document.getElementById('parking');
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
   } catch {
     canvas.hidden = true;
     canvas.style.display = 'none';
-    reset.parentElement.style.display = 'none';
+    for (const controls of document.querySelectorAll('.controls')) controls.style.display='none';
     guide.textContent = 'نمای سه‌بعدی به مرورگری با پشتیبانی WebGL نیاز دارد.';
     return;
   }
@@ -62,7 +64,9 @@
   // Walls, partitions and door gaps follow the dimensions in two-units/plans.swift.
   const storeys = [new THREE.Group(), new THREE.Group()];
   const roofGroup = new THREE.Group();
-  scene.add(...storeys, roofGroup);
+  const building = new THREE.Group(), plinth = new THREE.Group(), parking = new THREE.Group();
+  scene.add(building, plinth, parking);
+  building.add(...storeys, roofGroup);
 
   function apartment(y) {
     const height=2.88, thickness=0.23;
@@ -138,8 +142,10 @@
   }
   const low = 1.20, high = 4.26, eaves = 7.32;
   const [lower,upper] = storeys;
-  layer=lower;
+  const pilotLevel=2.88, lift=pilotLevel-low;
+  layer=plinth;
   block(0,0,0,10,9,low-0.18,base);
+  layer=lower;
   apartment(low);
   layer=upper;
   apartment(high);
@@ -183,50 +189,116 @@
     for (const edge of [z+0.04,z+depth-0.04]) rail(x,edge,low,x+2.31,edge,0.15);
   }
 
-  // Garden landing, terrace and supports outside the walking path.
-  layer=lower;
+  // The same switchback serves both the apartments and the open parking level.
+  function flights(bottom,top) {
+    const mid=(bottom+top)/2, rise=(top-bottom)/18;
+    block(1.55,-2.60,mid-0.18,1.30,2.60,0.18,slab);
+    for (let i=0; i<8; i++) {
+      block(4.95-i*0.3,-1.2,bottom+(i+1)*rise-0.26,0.30,1.20,0.26,stair);
+      block(2.85+i*0.3,-2.6,mid+(i+1)*rise-0.26,0.30,1.20,0.26,stair);
+    }
+    rail(5.25,-1.16,bottom,2.85,-1.16,mid);
+    rail(2.85,-1.16,mid,2.85,-1.44);
+    rail(2.85,-1.44,mid,5.25,-1.44,top);
+    rail(2.85,-2.56,mid,5.25,-2.56,top);
+    rail(2.85,-2.56,mid,1.59,-2.56);
+    rail(1.59,-2.56,mid,1.59,-0.05);
+  }
+
+  layer=plinth;
   block(4.35,9,0,2.69,1.35,low,base);
   yardSteps(7.04,9,1.35);
-  rail(4.39,9,low,4.39,10.31);
-  rail(4.39,10.31,low,7.04,10.31);
-  layer=upper;
-  block(4.35,9,high-0.2,5,2,0.2,slab);
-  for(const x of [4.39,9.11]) block(x,10.72,0,0.20,0.20,high-0.2,slab);
-  rail(4.41,10.94,high,9.29,10.94);
-  for(const x of [4.41,9.29]) rail(x,9,high,x,10.94);
-
-  // Rear entrance and two flights of nine risers each.
-  layer=lower;
   yardSteps(7.05,-1.30,1.30);
   block(5.25,-2.60,0,1.80,2.60,low,base);
+  rail(5.27,-2.56,low,5.27,-1.16);
+  rail(7.01,-2.56,low,7.01,-1.26);
+  rail(4.39,10.31,low,7.04,10.31);
+
+  // Open undercroft. Two bays face the gate on the right of the plan.
+  layer=parking;
+  block(0,0,-0.08,10,9,0.11,0xd1d4ce);
+  const beamBottom=2.43;
+  for(const z of [0,4.32,8.64]) {
+    block(0,z,beamBottom,10,0.36,pilotLevel-0.18-beamBottom,base);
+    for(const x of [0,4.35,9.64]) block(x,z,0,0.36,0.36,beamBottom,slab);
+  }
+  for(const x of [0,4.35,9.64]) for(const z of [0.36,4.68])
+    block(x,z,beamBottom,0.36,3.96,pilotLevel-0.18-beamBottom,base);
+  const tyre=new THREE.CylinderGeometry(0.31,0.31,0.20,16);
+  function car(z,color) {
+    const x=7.20;
+    block(x-2.22,z-0.9,0.30,4.44,1.8,0.60,color);
+    const cabin=new THREE.Shape();
+    cabin.moveTo(-1.85,0.9);
+    cabin.lineTo(-1.35,1.49);
+    cabin.lineTo(0.48,1.49);
+    cabin.lineTo(1.25,0.9);
+    cabin.closePath();
+    const windows=mesh(new THREE.ExtrudeGeometry(cabin,{depth:1.66,bevelEnabled:false}),0x435e66);
+    windows.position.set(x,0,z-0.83);
+    block(x-1.36,z-0.84,1.49,1.86,1.68,0.07,color);
+    for (const side of [-1,1]) {
+      block(x+2.21,z+side*0.63-0.19,0.66,0.03,0.38,0.13,0xfff8d6);
+      for (const axle of [-1.4,1.4]) {
+        const wheel=mesh(tyre,0x293939);
+        wheel.rotation.x=Math.PI/2;
+        wheel.position.set(x+axle,0.34,z+side*0.83);
+      }
+    }
+  }
+  car(2.34,0xe3b085);
+  car(6.66,0x7ca6b7);
+
+  // Rear entry and garden exit both reach the new floor without moving the pool.
+  block(5.25,-2.60,pilotLevel-0.18,1.80,2.60,0.18,slab);
+  rail(7.01,-2.56,pilotLevel,7.01,0);
+  flights(0,pilotLevel);
+  const gardenStairs=new THREE.Group();
+  gardenStairs.rotation.y=Math.PI;
+  gardenStairs.position.set(7.04+5.25,0,9);
+  parking.add(gardenStairs);
+  layer=gardenStairs;
+  flights(0,pilotLevel);
+  rail(5.25,-0.04,0,2.85,-0.04,pilotLevel/2);
+  rail(2.85,-0.04,pilotLevel/2,1.59,-0.04);
+  for(const z of [-2.58,-0.19]) block(1.57,z,0,0.17,0.17,pilotLevel/2-0.18,slab);
+  layer=parking;
+  block(4.35,9,pilotLevel-0.18,2.69,2.60,0.18,slab);
+  for (const x of [4.39,6.82]) block(x,11.38,0,0.18,0.18,pilotLevel-0.18,slab);
+  rail(4.39,10.31,pilotLevel,4.39,11.56);
+  rail(4.39,11.56,pilotLevel,7.04,11.56);
+  rail(7.04,11.56,pilotLevel,7.04,10.16);
+
+  layer=lower;
+  rail(4.39,9,low,4.39,10.31);
   layer=upper;
+  block(4.35,9,high-0.2,5,2,0.2,slab);
+  // Keep the terrace posts between the garden stair flights in parking mode.
+  const posts=[4.39,9.11].map(x=>block(x,10.72,0,0.20,0.20,high-0.2,slab));
+  rail(4.41,10.94,high,9.29,10.94);
+  for(const x of [4.41,9.29]) rail(x,9,high,x,10.94);
   block(5.25,-2.60,high-0.18,1.80,2.60,0.18,slab);
   const mid = (low+high)/2;
-  block(1.55,-2.60,mid-0.18,1.30,2.60,0.18,slab);
-  for (let i=0; i<8; i++) {
-    block(4.95-i*0.3,-1.2,low+(i+1)*0.17-0.26,0.30,1.20,0.26,stair);
-    block(2.85+i*0.3,-2.6,mid+(i+1)*0.17-0.26,0.30,1.20,0.26,stair);
-  }
-  rail(5.25,-1.16,low,2.85,-1.16,mid);
-  rail(2.85,-1.16,mid,2.85,-1.44);
-  rail(2.85,-1.44,mid,5.25,-1.44,high);
-  rail(2.85,-2.56,mid,5.25,-2.56,high);
-  rail(2.85,-2.56,mid,1.59,-2.56);
-  rail(1.59,-2.56,mid,1.59,-0.05);
+  flights(low,high);
   for (const level of [low,high]) {
     layer=level===low ? lower : upper;
     rail(5.25,-2.56,level,7.01,-2.56);
-    rail(7.01,-2.56,level,7.01,level===low ? -1.26:0);
+    if(level===high) rail(7.01,-2.56,level,7.01,0);
   }
-  layer=lower;
-  rail(5.27,-2.56,low,5.27,-1.16);
+
   layer=upper;
   rail(5.27,-1.44,high,5.27,-0.03);
+  const rearPosts=[];
   for (const x of [1.57,6.86]) {
     const landing=x<2 ? mid : high;
     for (const [z,top] of [[-2.58,6.74],[-0.19,6.92]]) {
+      // Split the posts at the landing so they also work in the lower cutaway.
+      const joint=x<2 ? pilotLevel/2 : pilotLevel;
+      layer=parking;
+      block(x,z,0,0.17,0.17,joint-0.18,slab);
       layer=upper;
-      block(x,z,0,0.17,0.17,landing-0.18,slab);
+      const post=block(x,z,0,0.17,0.17,landing-0.18,slab);
+      rearPosts.push({post,landing,joint});
       layer=roofGroup;
       block(x,z,landing,0.17,0.17,top-landing,slab);
     }
@@ -281,8 +353,13 @@
   const path=0xe6dcc6;
   const entryX=houseX+9.36, entryZ=houseZ-0.65;
   footprint([gateStart,gateEnd,[39,8.1],[39,4.6]],0,0.025,path);
-  footprint([[39,5.6],[30.4,5.6],[28.4,entryZ-0.75],[entryX,entryZ-0.75],
+  const walk=footprint([[39,5.6],[30.4,5.6],[28.4,entryZ-0.75],[entryX,entryZ-0.75],
     [entryX,entryZ+0.75],[27.65,entryZ+0.75],[29.65,7.1],[39,7.1]],0,0.025,path);
+
+  const driveway=footprint([[39,4.6],[33,4.6],[29,houseZ],[27,houseZ],[27,houseZ+9],
+    [33,houseZ+9],[37,8.1],[39,8.1]],0,0.025,0xd1d4ce);
+  const parkingWalk=footprint([[32,4.5],[30,3.0],[houseX+7.05,3.0],[houseX+7.05,4.35],
+    [29.5,4.35],[30.4,5.15]],0,0.03,path);
 
   // Original A centre line at x=22. The 8 x 4 pool clears the deeper new house.
   const poolX=22, poolZ=20;
@@ -293,7 +370,7 @@
   const siteCenter=new THREE.Vector3((A[0]+B[0]+C[0]+D[0])/4-houseX,0,
     (A[1]+B[1]+C[1]+D[1])/4-houseZ);
   const corners=[A,roadB,roadD,C].map(([x,z])=>new THREE.Vector3(x-houseX,0,z-houseZ));
-  const bounds=[...corners,...gatePosts,new THREE.Vector3(0,8.8,4.5),new THREE.Vector3(10,8.8,4.5)];
+  const bounds=[...corners,...gatePosts,new THREE.Vector3(0,8.8+lift,4.5),new THREE.Vector3(10,8.8+lift,4.5)];
   const projected=new THREE.Vector3();
   function frameSite(aspect) {
     // Fit the projected parcel for both portrait and landscape screens.
@@ -326,13 +403,13 @@
     frame=requestAnimationFrame(() => {
       frame=0;
       const aspect=canvas.clientWidth/canvas.clientHeight;
-      const span=roofGroup.visible ? 15.6+3.3*Math.max(0,Math.sin(elevation)-0.4)
-        : (groundOnly ? 16.8 : 18.4);
+      // Frame the longer garden stairs identically in both alternatives.
+      const span=Math.max(16.6,2.1*(9.4*Math.sin(elevation)+target.y*Math.cos(elevation)));
       const radius=site.visible ? 60 : 35;
       const distance=radius*Math.cos(elevation);
       camera.position.set(distance*Math.sin(angle),radius*Math.sin(elevation),distance*Math.cos(angle)).add(target);
       camera.lookAt(target);
-      const h=(site.visible ? frameSite(aspect) : Math.max(span,19.5/aspect)/2)/zoom;
+      const h=(site.visible ? frameSite(aspect) : Math.max(span,19.8/aspect)/2)/zoom;
       Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
       camera.updateProjectionMatrix();
       if(site.visible) markGate();
@@ -340,6 +417,27 @@
     });
   }
   let removeRoof=false, groundOnly=false;
+  function setParking(enabled) {
+    parking.visible=driveway.visible=parkingWalk.visible=enabled;
+    plinth.visible=walk.visible=!enabled;
+    const rise=enabled ? lift : 0;
+    building.position.y=rise;
+    for (const {post,landing,joint} of rearPosts) {
+      const start=enabled ? joint-rise : 0;
+      post.scale.y=landing-0.18-start;
+      post.position.y=start+post.scale.y/2;
+    }
+    for(const post of posts) {
+      post.scale.y=high-0.2+rise;
+      post.position.y=post.scale.y/2-rise;
+      post.position.z=enabled ? 10.30 : 10.82;
+    }
+    plinthButton.setAttribute('aria-pressed',String(!enabled));
+    parkingButton.setAttribute('aria-pressed',String(enabled));
+    showLayers();
+  }
+  plinthButton.addEventListener('click',()=>setParking(false));
+  parkingButton.addEventListener('click',()=>setParking(true));
   function showLayers() {
     upper.visible=!groundOnly;
     roofGroup.visible=!groundOnly && !removeRoof;
@@ -349,11 +447,11 @@
     gateLabel.hidden=!site.visible;
     reset.setAttribute('aria-pressed',String(site.visible));
     houseButton.setAttribute('aria-pressed',String(!site.visible && roofGroup.visible));
-    guide.textContent=site.visible ? defaultGuide : roofGroup.visible ?
-      'برای چرخاندن ساختمان، با موس یا انگشت بکشید.' :
-      (groundOnly ? 'داخل همکف' : 'داخل طبقهٔ اول') + '، برای تغییر زاویه روی مدل بکشید.';
+    const level=parking.visible ? '۲٫۸۸' : '۱٫۲۰';
+    guide.textContent=site.visible ? defaultGuide :
+      'کف واحد پایین '+level+' متر از زمین بالاتر است. برای چرخاندن، روی مدل بکشید.';
     if(site.visible) target.copy(siteCenter);
-    else target.set(5,groundOnly ? 2.04 : removeRoof ? 3.60 : 3.9,4.2);
+    else target.set(5,groundOnly ? 2.85 : removeRoof ? 4.40 : 4.75,4.2);
     // Use higher lighting inside, and invalidate shadows from hidden parts.
     sun.position.y=roofGroup.visible ? 22 : 52;
     sun.shadow.camera.far=80;
@@ -392,8 +490,8 @@
   function viewHouse() {
     site.visible=false;
     removeRoof=groundOnly=false;
-    angle=0.63;
-    elevation=0.39;
+    angle=1.23;
+    elevation=0.17;
     zoom=1;
     showLayers();
   }
@@ -452,6 +550,9 @@
     resize();
   });
   new ResizeObserver(resize).observe(canvas);
-  home();
+  const startParking=new URLSearchParams(location.search).get('parking')==='1';
+  setParking(startParking);
+  if(startParking) viewHouse();
+  else home();
   resize();
 })();
