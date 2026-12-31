@@ -3,11 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>پلان همکف و طبقهٔ اول باغ‌ویلا</title>
+  <title>پلان باغ‌ویلا | مقایسهٔ سکو و پیلوت</title>
   <style>
     body { margin: 0 auto; max-width: 1440px; background: #fffefa; text-align: center; font: 16px Tahoma, sans-serif; }
     img { display: block; width: 100%; height: auto; }
-    a { display: inline-block; padding: 14px; color: #106f64; text-underline-offset: 4px; }
+    a { color: #106f64; text-underline-offset: 4px; }
+    figure { margin: 0 0 20px; }
+    figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 3%; color: #203d3a; text-align: right; }
+    figcaption a { padding: 16px 0; white-space: nowrap; }
+    figure > a { display: block; cursor: zoom-in; }
+    @media (max-width: 640px) { figcaption { font-size: 13px; } }
     section { border-top: 1px solid #d5e4e0; color: #203d3a; margin: 0 3% 3%; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; padding: 18px 0; }
     h2 { font-size: 19px; margin: 0; }
@@ -34,12 +39,28 @@
       button { flex: auto; font-size: 13px; padding: 11px 6px; }
     }
     @media (max-width: 640px) { canvas { height: min(105vw, 65svh); } }
-    @media print { a, section { display: none; } }
+    @media print { figcaption, section { display: none; } figure { break-inside: avoid; } }
   </style>
 </head>
 <body>
-  <a href="Garden-Two-Units.pdf" download>دانلود نقشه‌ها (PDF)</a>
-  <img src="Garden-Two-Units.png" width="3000" height="2122" alt="پلان همکف ۹۰ متری در سمت راست و طبقهٔ اول ۱۰۰ متری با تراس در سمت چپ، روی سکوی ۱٫۲۰ متری">
+  <figure id="plans">
+    <figcaption>
+      <strong>گزینهٔ الف · سکوی ۱٫۲۰ متری</strong>
+      <a href="Garden-Two-Units.pdf" download>دانلود نقشهٔ سکو (PDF)</a>
+    </figcaption>
+    <a href="Garden-Two-Units.png">
+      <img src="Garden-Two-Units.png" width="3000" height="2122" alt="پلان همکف ۹۰ متری در سمت راست و طبقهٔ اول ۱۰۰ متری با تراس در سمت چپ، روی سکوی ۱٫۲۰ متری">
+    </a>
+  </figure>
+  <figure id="pilot-plans">
+    <figcaption>
+      <strong>گزینهٔ ب · پیلوت دو خودرو</strong>
+      <a href="Garden-Pilotis.pdf" download>دانلود نقشهٔ پیلوت (PDF)</a>
+    </figcaption>
+    <a href="Garden-Pilotis.png">
+      <img src="Garden-Pilotis.png" width="4500" height="2122" alt="از راست به چپ، پیلوت و دو جای پارک، واحد پایین ۹۰ متری و واحد بالا ۱۰۰ متری با تراس">
+    </a>
+  </figure>
   <section id="view" aria-labelledby="model-title">
     <header>
       <div>
