@@ -3,13 +3,16 @@
   const canvas = document.getElementById('model');
   const reset = document.getElementById('reset');
   const guide = document.getElementById('guide');
+  const defaultGuide = guide.textContent;
+  const roofButton = document.getElementById('roof');
+  const upperButton = document.getElementById('upper');
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
   } catch {
     canvas.hidden = true;
     canvas.style.display = 'none';
-    reset.hidden = true;
+    reset.parentElement.style.display = 'none';
     guide.textContent = 'نمای سه‌بعدی به مرورگری با پشتیبانی WebGL نیاز دارد.';
     return;
   }
@@ -33,11 +36,12 @@
   const cube = new THREE.BoxGeometry();
   const plaster = 0xfffcf1, slab = 0xe7e6dc, base = 0xbfc6bf, roof = 0x587976;
   const metal = 0x365353, glass = 0x91b6bd, stair = 0xdad7ca;
+  let layer;
   function mesh(geometry, color) {
     if (!materials.has(color)) materials.set(color, new THREE.MeshLambertMaterial({color}));
     const m = new THREE.Mesh(geometry, materials.get(color));
     m.castShadow = m.receiveShadow = true;
-    scene.add(m);
+    layer.add(m);
     return m;
   }
   // Coordinates follow the printed plan: x to the right, z towards the garden.
@@ -54,37 +58,91 @@
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const low = 1.20, high = 4.26, eaves = 7.32;
-  block(0, 0, 0, 10, 9, low, base);
-  for (const y of [low, high]) {
-    block(-0.045, -0.045, y-0.18, 10.09, 9.09, 0.18, slab);
-    block(0, 0, y, 10, 9, 2.88, plaster);
-    // Glazing, sliding doors and the entrance share the same positions on both floors.
-    function opening(side, start, width, sill, height, door=false) {
-      const alongZ = side === 'left' || side === 'right';
-      const face = {left:0, right:10, front:9, back:0}[side];
-      const sign = side === 'left' || side === 'back' ? -1 : 1;
-      function panel(a, b, w, h, offset, color) {
-        const d = face + sign*offset - 0.025;
-        const x = start + a, bottom = y + sill + b;
-        if (alongZ) block(d, x, bottom, 0.05, w, h, color);
-        else block(x, d, bottom, w, 0.05, h, color);
-      }
-      panel(0, 0, width, height, 0.022, metal);
-      panel(0.065, 0.065, width-0.13, height-0.13, 0.032, door ? 0xb98c62 : glass);
-      if (!door && width > 1) panel(width/2-0.025, 0, 0.05, height, 0.045, metal);
-    }
-    opening('front',4.47,2.45,0,2.32);
-    opening('front',7.44,1.72,0.78,1.54);
-    opening('back',5.44,1.10,0,2.25,true);
-    opening('left',1.14,1.78,0.87,1.45);
-    opening('left',3.84,0.88,1.67,0.65);
-    opening('left',5.93,1.95,0.87,1.45);
-    opening('right',1.22,1.55,1.04,1.28);
-    opening('right',4.15,1.59,0.78,1.54);
-    opening('right',6.25,1.9,0.78,1.54);
-  }
+  // Walls, partitions and door gaps follow the dimensions in two-units/plans.swift.
+  const storeys = [new THREE.Group(), new THREE.Group()];
+  const roofGroup = new THREE.Group();
+  scene.add(...storeys, roofGroup);
 
+  function apartment(y) {
+    const height=2.88, thickness=0.23;
+    block(-0.045,-0.045,y-0.18,10.09,9.09,0.18,slab);
+
+    // Perimeter walls are built around the openings so they read from both sides.
+    function facade(alongZ, face, openings) {
+      function piece(start, length, bottom, h, color, depth=thickness) {
+        const d=face+(thickness-depth)/2;
+        if (alongZ) block(d,start,y+bottom,depth,length,h,color);
+        else block(start,d,y+bottom,length,depth,h,color);
+      }
+      let pos=alongZ ? thickness : 0;
+      for(const [a,w,sill,h,door] of openings) {
+        piece(pos,a-pos,0,height,plaster);
+        if(sill) piece(a,w,0,sill,plaster);
+        piece(a,w,sill+h,height-sill-h,plaster);
+        piece(a,w,sill,h,door ? 0xb98c62 : glass,0.042);
+        for (const edge of [a,a+w-0.06]) piece(edge,0.06,sill,h,metal,0.095);
+        for (const edge of [sill,sill+h-0.06]) piece(a,w,edge,0.06,metal,0.09);
+        if (!door && w>1) piece(a+w/2-0.025,0.05,sill,h,metal,0.08);
+        pos=a+w;
+      }
+      piece(pos,(alongZ ? 9-thickness : 10)-pos,0,height,plaster);
+    }
+    facade(false,8.77,[[4.47,2.45,0,2.32],[7.44,1.72,0.78,1.54]]);
+    facade(false,0,[[5.44,1.10,0,2.25,true]]);
+    facade(true,0,[[1.14,1.78,0.87,1.45],[3.84,0.88,1.67,0.65],[5.93,1.95,0.87,1.45]]);
+    facade(true,9.77,[[1.22,1.55,1.04,1.28],[4.15,1.59,0.78,1.54],[6.25,1.90,0.78,1.54]]);
+
+    // Doorways remain open in the cutaway. A darker top edge traces the rooms.
+    const partitions=[
+      [3.68,0.23,0.12,3.29],[3.68,5.10,0.12,3.67],
+      [0.23,3.40,2.49,0.12],[3.62,3.40,0.06,0.12],
+      [0.23,5.10,2.49,0.12],[3.62,5.10,0.06,0.12],
+      [2.62,3.52,0.12,0.66],[2.62,5.00,0.12,0.10],
+      [5.20,0.23,0.12,0.80],[5.20,1.86,0.12,0.20],[3.80,1.94,1.40,0.12],
+      [5.16,2.06,0.12,1.18],[5.16,4.51,0.12,0.71],[3.80,5.10,1.36,0.12],
+      [6.71,0.23,0.12,2.38],[7.96,3.53,1.81,0.12]
+    ];
+    for (const [x,z,w,d] of partitions) {
+      block(x,z,y,w,d,height-0.035,plaster);
+      block(x,z,y+height-0.035,w,d,0.035,0x59716c);
+    }
+
+    // Only the main furniture volumes and floor colours identify each space.
+    const sand=0xd4b68f, sage=0x9fc1b2, tile=0xb6d5dc;
+    function item(x,z,w,d,h,color) { block(x,z,y,w,d,h,color); }
+    item(0.23,0.23,9.54,8.54,0.01,0xeee4d3);
+    item(0.23,3.52,2.39,1.58,0.02,tile);
+    item(3.80,0.23,1.4,1.71,0.02,tile);
+    item(0.23,3.52,0.89,1.58,0.09,0x84b4c3);
+    item(1.43,3.53,0.68,0.42,0.83,plaster);
+    item(4.21,0.30,0.53,0.68,0.48,plaster);
+    item(3.80,0.81,0.33,0.50,0.82,plaster);
+    item(0.52,0.39,1.04,2,0.5,sage);
+    item(0.88,6.74,1.6,2,0.5,sage);
+    for(const [x,z] of [[0.69,0.49],[0.97,8.26],[1.77,8.26]]) block(x,z,y+0.5,0.62,0.36,0.10,plaster);
+    for(const z of [0.32,6.78]) item(3.08,z,0.60,1.90,2.12,sand);
+    item(3.80,2.06,1.36,0.60,2.12,sand);
+    item(6.83,0.23,2.94,0.62,0.89,sand);
+    item(9.15,0.85,0.62,2.68,0.89,sand);
+    item(7.96,2.99,1.19,0.54,0.89,sand);
+    item(6.89,0.27,0.74,0.73,1.86,base);
+    item(7.56,4.55,1.54,0.84,0.75,sand);
+    for (const x of [7.73,8.50]) for (const z of [4.1,5.47]) item(x,z,0.46,0.37,0.45,sage);
+    for (const x of [7.1,9.16]) item(x,4.75,0.39,0.45,0.45,sage);
+    item(8.55,6.28,0.91,2.29,0.45,sage);
+    item(9.26,6.28,0.20,2.29,0.83,sage);
+    item(7.50,7.87,0.81,0.76,0.48,sage);
+    item(6.56,6.83,0.61,1.06,0.40,sand);
+    item(4.02,6.48,0.35,1.73,0.53,sand);
+  }
+  const low = 1.20, high = 4.26, eaves = 7.32;
+  const [lower,upper] = storeys;
+  layer=lower;
+  block(0,0,0,10,9,low-0.18,base);
+  apartment(low);
+  layer=upper;
+  apartment(high);
+  layer=roofGroup;
   // Simple pitched roof, with the ridge parallel to the garden facade.
   const gable = new THREE.Shape();
   gable.moveTo(0,0);
@@ -125,18 +183,22 @@
   }
 
   // Garden landing, terrace and supports outside the walking path.
+  layer=lower;
   block(4.35,9,0,2.69,1.35,low,base);
   yardSteps(7.04,9,1.35);
   rail(4.39,9,low,4.39,10.31);
   rail(4.39,10.31,low,7.04,10.31);
+  layer=upper;
   block(4.35,9,high-0.2,5,2,0.2,slab);
   for(const x of [4.39,9.11]) block(x,10.72,0,0.20,0.20,high-0.2,slab);
   rail(4.41,10.94,high,9.29,10.94);
   for(const x of [4.41,9.29]) rail(x,9,high,x,10.94);
 
   // Rear entrance and two flights of nine risers each.
+  layer=lower;
   yardSteps(7.05,-1.30,1.30);
   block(5.25,-2.60,0,1.80,2.60,low,base);
+  layer=upper;
   block(5.25,-2.60,high-0.18,1.80,2.60,0.18,slab);
   const mid = (low+high)/2;
   block(1.55,-2.60,mid-0.18,1.30,2.60,0.18,slab);
@@ -151,15 +213,24 @@
   rail(2.85,-2.56,mid,1.59,-2.56);
   rail(1.59,-2.56,mid,1.59,-0.05);
   for (const level of [low,high]) {
+    layer=level===low ? lower : upper;
     rail(5.25,-2.56,level,7.01,-2.56);
     rail(7.01,-2.56,level,7.01,level===low ? -1.26:0);
   }
+  layer=lower;
   rail(5.27,-2.56,low,5.27,-1.16);
+  layer=upper;
   rail(5.27,-1.44,high,5.27,-0.03);
   for (const x of [1.57,6.86]) {
-    block(x,-2.58,0,0.17,0.17,6.74,slab);
-    block(x,-0.19,0,0.17,0.17,6.92,slab);
+    const landing=x<2 ? mid : high;
+    for (const [z,top] of [[-2.58,6.74],[-0.19,6.92]]) {
+      layer=upper;
+      block(x,z,0,0.17,0.17,landing-0.18,slab);
+      layer=roofGroup;
+      block(x,z,landing,0.17,0.17,top-landing,slab);
+    }
   }
+  layer=roofGroup;
   const canopy=block(1.30,-2.85,6.80,6.02,2.85,0.13,roof);
   canopy.rotation.x=-0.08;
 
@@ -171,7 +242,9 @@
     frame=requestAnimationFrame(() => {
       frame=0;
       const aspect=canvas.clientWidth/canvas.clientHeight;
-      const h=Math.max(15.6+3.3*Math.max(0,Math.sin(elevation)-0.4),19.5/aspect)/(zoom*2);
+      const span=roofGroup.visible ? 15.6+3.3*Math.max(0,Math.sin(elevation)-0.4)
+        : (groundOnly ? 16.8 : 18.4);
+      const h=Math.max(span,19.5/aspect)/(zoom*2);
       Object.assign(camera,{top:h,bottom:-h,left:-h*aspect,right:h*aspect});
       camera.updateProjectionMatrix();
       const distance=35*Math.cos(elevation);
@@ -180,11 +253,47 @@
       renderer.render(scene,camera);
     });
   }
+  let removeRoof=false, groundOnly=false;
+  function showLayers() {
+    upper.visible=!groundOnly;
+    roofGroup.visible=!groundOnly && !removeRoof;
+    roofButton.setAttribute('aria-pressed',String(removeRoof && !groundOnly));
+    upperButton.setAttribute('aria-pressed',String(groundOnly));
+    guide.textContent=roofGroup.visible ? defaultGuide :
+      (groundOnly ? 'داخل همکف' : 'داخل طبقهٔ اول') + '، برای تغییر زاویه روی مدل بکشید.';
+    target.y=groundOnly ? 2.04 : removeRoof ? 3.60 : 3.9;
+    // Use higher lighting inside, and invalidate shadows from hidden parts.
+    sun.position.y=roofGroup.visible ? 22 : 52;
+    sun.shadow.camera.far=80;
+    sun.shadow.camera.updateProjectionMatrix();
+    renderer.shadowMap.needsUpdate=true;
+    refresh();
+  }
+  function toggleFloor(isGround) {
+    const wasClosed=roofGroup.visible;
+    if (isGround) groundOnly=!groundOnly;
+    else {
+      removeRoof=groundOnly || !removeRoof;
+      groundOnly=false;
+    }
+    if (wasClosed) {
+      angle=0.15;
+      elevation=1.33;
+      zoom=1;
+    } else if (!groundOnly && !removeRoof) {
+      home();
+      return;
+    }
+    showLayers();
+  }
+  roofButton.addEventListener('click',()=>toggleFloor(false));
+  upperButton.addEventListener('click',()=>toggleFloor(true));
   function home() {
+    removeRoof=groundOnly=false;
     angle=0.63;
     elevation=0.39;
     zoom=1;
-    refresh();
+    showLayers();
   }
   function resize() {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
