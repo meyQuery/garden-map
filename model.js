@@ -9,6 +9,8 @@
   const upperButton = document.getElementById('upper');
   const plinthButton = document.getElementById('plinth');
   const parkingButton = document.getElementById('parking');
+  const pitchedButton = document.getElementById('pitched');
+  const flatButton = document.getElementById('flat');
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
@@ -150,7 +152,11 @@
   layer=upper;
   apartment(high);
   layer=roofGroup;
+  block(0,0,eaves-0.18,10,9,0.18,plaster);
+  const pitchedRoof=new THREE.Group(), flatRoof=new THREE.Group();
+  roofGroup.add(pitchedRoof,flatRoof);
   // Simple pitched roof, with the ridge parallel to the garden facade.
+  layer=pitchedRoof;
   const gable = new THREE.Shape();
   gable.moveTo(0,0);
   gable.lineTo(9,0);
@@ -159,13 +165,26 @@
   const end = mesh(new THREE.ExtrudeGeometry(gable, {depth:10, bevelEnabled:false}), plaster);
   end.rotation.y = Math.PI/2;
   end.position.set(0, eaves, 9);
-  block(0,0,eaves-0.18,10,9,0.18,plaster);
   for (const sign of [-1,1]) {
     const pitch = Math.atan(0.3);
     const face = mesh(cube,roof);
     face.scale.set(10.98, 0.16, 5.12 / Math.cos(pitch));
     face.position.set(5, eaves+1.35-2.54*0.3+0.07, 4.5+sign*2.54);
     face.rotation.x = sign*pitch;
+  }
+
+  // Silver membrane with subtle roll seams and a low perimeter upstand.
+  layer=flatRoof;
+  const membrane=0xa7b0b4;
+  block(0.18,0.18,eaves,9.64,8.64,0.06,membrane);
+  for(let i=1;i<10;i++) block(0.17+i*0.964,0.18,eaves+0.06,0.02,8.64,0.004,0x939fa5);
+  for(const z of [0,8.82]) {
+    block(0,z,eaves,10,0.18,0.40,plaster);
+    block(-0.035,z-0.035,eaves+0.40,10.07,0.25,0.055,0x849292);
+  }
+  for(const x of [0,9.82]) {
+    block(x,0.18,eaves,0.18,8.64,0.40,plaster);
+    block(x-0.035,0.215,eaves+0.40,0.25,8.57,0.055,0x849292);
   }
 
   // Rails follow the slope of each flight as well as the level landings.
@@ -303,9 +322,12 @@
       block(x,z,landing,0.17,0.17,top-landing,slab);
     }
   }
-  layer=roofGroup;
-  const canopy=block(1.30,-2.85,6.80,6.02,2.85,0.13,roof);
-  canopy.rotation.x=-0.08;
+  layer=pitchedRoof;
+  block(1.30,-2.85,6.80,6.02,2.85,0.13,roof).rotation.x=-0.08;
+  layer=flatRoof;
+  for(const x of [1.57,6.86]) block(x,-2.58,6.74,0.17,0.17,0.18,slab);
+  block(1.30,-2.85,6.92,6.02,2.85,0.14,slab);
+  block(1.30,-2.85,7.06,6.02,2.85,0.04,membrane);
 
   // Local metres from A, with AB horizontal, as in the original site sheets.
   // Keep the house in its plan coordinates, shifting the parcel around it.
@@ -417,6 +439,17 @@
     });
   }
   let removeRoof=false, groundOnly=false;
+  function setFlatRoof(flat) {
+    flatRoof.visible=flat;
+    pitchedRoof.visible=!flat;
+    flatButton.setAttribute('aria-pressed',String(flat));
+    pitchedButton.setAttribute('aria-pressed',String(!flat));
+    // Choosing a roof in a cutaway restores the exterior at the same angle.
+    removeRoof=groundOnly=false;
+    showLayers();
+  }
+  pitchedButton.addEventListener('click',()=>setFlatRoof(false));
+  flatButton.addEventListener('click',()=>setFlatRoof(true));
   function setParking(enabled) {
     parking.visible=driveway.visible=parkingWalk.visible=enabled;
     plinth.visible=walk.visible=!enabled;
@@ -550,9 +583,16 @@
     resize();
   });
   new ResizeObserver(resize).observe(canvas);
-  const startParking=new URLSearchParams(location.search).get('parking')==='1';
+  const params=new URLSearchParams(location.search);
+  const startParking=params.get('parking')==='1';
+  const startFlat=params.get('roof')==='flat';
   setParking(startParking);
-  if(startParking) viewHouse();
+  setFlatRoof(startFlat);
+  if(startFlat) {
+    viewHouse();
+    angle=0.76;
+    elevation=0.51;
+  } else if(startParking) viewHouse();
   else home();
   resize();
 })();

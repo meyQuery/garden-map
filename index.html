@@ -15,10 +15,10 @@
     button { font: inherit; font-size: 14px; color: #106f64; background: transparent; border: 1px solid #bed3cd; border-radius: 6px; padding: 10px 14px; white-space: nowrap; cursor: pointer; }
     button:hover { background: #e7f4ee; }
     .controls { display: flex; gap: 8px; align-items: center; }
-    .controls.base { gap: 0; }
-    @media (min-width: 1121px) { .base { margin-inline-start: auto; } }
-    .base button:first-child { border-radius: 0 6px 6px 0; }
-    .base button:last-child { border-radius: 6px 0 0 6px; }
+    .options { display: flex; gap: 12px; margin-inline-start: auto; }
+    .options .controls { gap: 0; }
+    .options button:first-child { border-radius: 0 6px 6px 0; }
+    .options button:last-child { border-radius: 6px 0 0 6px; }
     button[aria-pressed="true"] { color: white; background: #106f64; border-color: #106f64; }
     .viewer { position: relative; overflow: hidden; }
     #gate { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: #80522e; color: white; font-size: 13px; padding: 5px 10px; white-space: nowrap; border-radius: 5px; }
@@ -28,6 +28,8 @@
     canvas:focus-visible { outline: 2px solid #106f64; }
     @media (max-width: 1120px) {
       header { flex-direction: column; align-items: stretch; }
+      .options { margin: 0; flex-wrap: wrap; }
+      .options .controls { flex: 1 0 auto; }
       .controls { gap: 6px; flex-wrap: wrap; }
       button { flex: auto; font-size: 13px; padding: 11px 6px; }
     }
@@ -44,9 +46,15 @@
         <h2 id="model-title">نمای سه‌بعدی باغ و ساختمان</h2>
         <p id="guide">جانمایی پیشنهادی روی نقشهٔ زمین. برای چرخاندن، با موس یا انگشت بکشید.</p>
       </div>
-      <div class="controls base" role="group" aria-label="زیرِ ساختمان">
-        <button id="plinth" type="button" aria-pressed="true" aria-controls="model">سکوی ۱٫۲۰ متری</button>
-        <button id="parking" type="button" aria-pressed="false" aria-controls="model">پیلوت دو خودرو</button>
+      <div class="options">
+        <div class="controls" role="group" aria-label="زیرِ ساختمان">
+          <button id="plinth" type="button" aria-pressed="true" aria-controls="model">سکوی ۱٫۲۰ متری</button>
+          <button id="parking" type="button" aria-pressed="false" aria-controls="model">پیلوت دو خودرو</button>
+        </div>
+        <div class="controls" role="group" aria-label="نوع بام">
+          <button id="pitched" type="button" aria-pressed="true" aria-controls="model">شیروانی</button>
+          <button id="flat" type="button" aria-pressed="false" aria-controls="model">بام تخت</button>
+        </div>
       </div>
       <div class="controls" role="group" aria-label="زاویه و طبقات">
         <button id="reset" type="button" aria-pressed="true" aria-controls="model">نمای باغ</button>
@@ -61,6 +69,6 @@
     </div>
   </section>
   <script defer src="vendor/three.min.js"></script>
-  <script defer src="model.js?v=4"></script>
+  <script defer src="model.js?v=5"></script>
 </body>
 </html>
