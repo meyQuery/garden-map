@@ -1,14 +1,9 @@
-// Plan A. Metres from the rear left corner, positive z towards the pool.
-const axesX=[.2,6.3,11.8], axesZ=[.2,3.75,7.3]
-const ab=Math.hypot(41.94,7.11)
-const parcel=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]].map(([x,z])=>[(41.94*x+7.11*z)/ab-16,(41.94*z-7.11*x)/ab])
-const roadX=z=>parcel[1][0]+(parcel[2][0]-parcel[1][0])*z/parcel[2][1]
 const digits=v=>String(v).replace(/[0-9]/g,k=>'۰۱۲۳۴۵۶۷۸۹'[+k]).replace('.', '٫')
 function drawing(kind) {
  const ink='#203e3e',grey='#607b78',accent='#167967',rust='#a45b32',wood='#e6c399',cloth='#c4dad1',pale='#faf7ef'
  const up=kind==='upper', soft=true
  let svg=''
- const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,11.4],parking:[-1.6,-1.95,17.4,11.2],section:[-2.8,-9.6,30,13.4],site:[-18.7,-3.3,60,38]}
+ const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,11.4],parking:[-1.85,-1.95,18.3,14.4],foundation:[-2,-2.1,16,11.8],motion:[-1,-1.7,36,19.5],section:[-2.8,-9.6,30,17.8],systems:[-2,-1.25,28.5,16.3],site:[-18.7,-3.3,60,38]}
  const box=(x,y,w,h,fill='none',weight=.2,color=grey,rad=0)=>svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+weight/10+'"/>'
  const ln=(x,y,j,z,w=.22,col=grey,dash='')=>svg+='<line x1="'+x+'" y1="'+y+'" x2="'+j+'" y2="'+z+'" stroke="'+col+'" stroke-width="'+w/10+'" stroke-dasharray="'+(dash||'none')+'"/>'
  const oval=(x,y,w,h,fill='none')=>svg+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+fill+'" stroke="'+grey+'" stroke-width=".017"/>'
@@ -27,8 +22,9 @@ function drawing(kind) {
   tag((x+j)/2-(x===j?offset:0),(y+z)/2-(x===j?0:offset),label||digits(Math.hypot(j-x,z-y).toFixed(2)),'',3.4,grey,x===j?-90:0)
  }
  function floor(){
+ const holes=openings[+up]
  const left=up?.85:0,right=12-left,depth=up?6:7.5
- const a=4.15,b=6.25,r=8.05,kitchenRight=false,front=2.6
+ const a=flight.x,b=a+flight.w,r=8.15,kitchenRight=false,front=2.6
  const layer=()=>{}
  function wall(l,t,w,h){layer('WALL');box(l,t,w,h,ink,.38,ink)}
  function horiz(l,t,end,holes){
@@ -54,7 +50,7 @@ function drawing(kind) {
  }
  function side(l,holes){
   let cursor=.2
-  for(let [start,w,door] of holes){
+  for(let [start,w,sill,door] of holes){
    wall(l,cursor,.2,start-cursor)
    if(door)swing(l,start,0,w,-w,0)
    else{
@@ -91,24 +87,24 @@ function drawing(kind) {
   tag(14.45,9.52,'۸ پله','',3.2)
   tag(6,8.4,'تراس رو به استخر','',4,rust)
   tag(-.7,3.8,'۱٫۴۰ متر','',3.4,rust,-90)
-  arrow(12.7,7.85,12.7,3.75)
-  arrow(12.7,3.75,12.12,3.75)
+  arrow(12.7,7.85,12.7,4.75)
+  arrow(12.7,4.75,12.12,4.75)
  }
  box(left,0,right-left,depth,soft?pale:'white',0)
  if(soft){
-  box(b+.1,.2,1.6,2.7,'#e1ecec',0)
+  box(6.45,.2,1.6,2.7,'#e1ecec',0)
   if(up){box(1.05,.2,a-1.15,5.6,'#f3eadc',0);box(r,.2,10.95-r,5.6,'#f3eadc',0)}
  }
  wall(left,0,right-left,.2)
- side(left,up?[[2.9,1.5]]:[[1.25,1.45],[4.4,1.8]])
- side(right-.2,up?[[2.9,1.5]]:[[1.2,1.3],[3.2,1.1,true],[5.2,1.35]])
- horiz(left,depth-.2,right,up?[[1.72,1.6,'slide'],[4.42,2.23,'window'],[6.9,.98,'slide'],[8.68,1.6,'slide']]:[[.85,2.7],[6-front/2,front,'slide'],[8.45,2.7]])
+ side(left,holes.left)
+ side(right-.2,holes.right)
+ horiz(left,depth-.2,right,holes.front.map(([x,w,h])=>[x,w,h?'window':'slide']))
  // Two equal flights share an intermediate landing at the rear.
  wall(a-.1,.2,.1,up?3.55:3.24)
- wall(b,.2,.1,3.24)
+ wall(b,.2,.5,3.24)
  wall(r-.1,.2,.1,up?3.55:2.8)
- wall(b+.1,2.9,.65,.1);wall(b+1.55,2.9,.15,.1)
- swing(b+1.55,2.9,-.8,0,0,-.8)
+ wall(b+.5,2.9,.65,.1);wall(b+1.95,2.9,.15,.1)
+ swing(b+1.95,2.9,-.8,0,0,-.8)
  if(up){
   wall(a-.1,4.65,.1,1.15);wall(r-.1,4.65,.1,1.15)
   swing(a-.1,3.75,0,.9,-.9,0);swing(r,3.75,0,.9,.9,0)
@@ -124,17 +120,18 @@ function drawing(kind) {
  tag(a+1.05,3.65,up?'ورود به طبقه':'شروع پله','18 R / 17 cm',2.8,accent)
  if(!soft)tag(b+1.13,3.19,'D .80','D .80',2.65)
  layer('FIXTURES')
- box(b+.14,.26,1.52,.88,'white')
- ln(b+.14,.26,b+1.66,1.14);ln(b+.14,1.14,b+1.66,.26)
+ const bath=b+.4
+ box(bath+.14,.26,1.52,.88,'white')
+ ln(bath+.14,.26,bath+1.66,1.14);ln(bath+.14,1.14,bath+1.66,.26)
  if(!up){
-  box(b+.17,.3,.64,.8,wood);box(b+.96,.3,.64,.8,wood)
-  tag(b+.9,.69,'تأسیسات','UTILITY',2.65)
+  box(bath+.17,.3,.64,.8,wood);box(bath+.96,.3,.64,.8,wood)
+  tag(bath+.9,.69,'تأسیسات','UTILITY',2.65)
  }
- box(b+.14,1.31,.14,.45,'white')
- oval(b+.5,1.535,.245,.189,'white');oval(b+.51,1.535,.148,.113)
- box(b+.15,2.15,.42,.55,'white')
- box(b+.21,2.24,.27,.36)
- tag(b+.91,1.95,up?'حمام':'سرویس',up?'BATH':'WC',2.95)
+ box(bath+.14,1.31,.14,.45,'white')
+ oval(bath+.5,1.535,.245,.189,'white');oval(bath+.51,1.535,.148,.113)
+ box(bath+.15,2.15,.42,.55,'white')
+ box(bath+.21,2.24,.27,.36)
+ tag(bath+.91,1.95,up?'حمام':'سرویس',up?'BATH':'WC',2.95)
  function sofa(l,t,w,h){
   box(l,t,w,h,cloth);box(l+.07,t+.08,w-.14,h-.16,'#f8fbf6')
   if(w>h){ln(l+w/2,t+.08,l+w/2,t+h-.08);ln(l+.08,t+.18,l+w-.08,t+.18)}
@@ -177,7 +174,7 @@ function drawing(kind) {
   tag(9.63,7.02,'تراس سه‌طرفه','TERRACE',3.8,rust)
   tag(.3,2,'۱٫۱۰ متر','1.10 m',2.9,rust,-90)
  }else{
-  let kl=kitchenRight?r+.07:.24,kw=kitchenRight?11.74-kl:a-.4
+  let kl=.43,kw=3.25
   box(kl,.24,kw,.61,wood)
   box(kl,.85,.61,1.88,wood)
   ln(kl,2.02,kl+.61,2.02);ln(kl,2.02,kl+.61,2.73);ln(kl,2.73,kl+.61,2.02)
@@ -186,25 +183,27 @@ function drawing(kind) {
   for(let px of [2.2,2.52])for(let py of [.445,.635])oval(kl+px,py,.073,.073)
   ln(kl+1.26,.29,kl+1.26,.77)
   for(let px of [1.05,1.47])oval(kl+px,.52,.034,.034,grey)
-  box(kl+1.46,2.27,1.86,.68,wood)
+  box(kl+1.25,2.27,1.7,.68,wood)
   const closet=kitchenRight?.27:r+.12
   box(closet,.27,2.4,.62,wood)
   tag(closet+1.2,.56,'انبار و کمد','STORAGE',2.8)
   tag(2.42,1.37,'آشپزخانه','',4)
   tag(2.42,1.87,'۱۰٫۸ مترمربع','',3.35,accent)
-  tag(10.98,4.38,'ورودی','ENTRY',3.08)
-  let dx=kitchenRight?8.62:1.58,sx=kitchenRight?.65:7.55
+  tag(10.2,4.93,'ورودی','ENTRY',3.08)
+  let dx=kitchenRight?8.62:1.58,sx=kitchenRight?.65:7.05
   if(soft){
-   dining(dx,5.36);sofa(sx,4.6,3,.8);sofa(sx,5.55,.8,1.4)
-   box(sx+1.28,5.86,1.35,.67,wood)
-   box(sx+3.46,5.45,.36,1.48,wood)
+   dining(dx,5.36);sofa(sx,5.33,2.85,.72);sofa(sx,6.15,.8,.85)
+   box(sx+1.28,6.24,1.35,.67,wood)
+   box(sx+3.46,5.65,.36,1.34,wood)
    if(!kitchenRight)box(10.97,1.07,.72,1.55,cloth)
    else{box(1.07,1.48,1.92,.72,wood);box(1.75,2.23,.49,.5,cloth)}
   }
   tag(dx+.91,soft?4.44:5.52,'غذاخوری','DINING',3.75)
-  tag(sx+1.5,soft?4.15:5.45,'پذیرایی','LIVING',3.75)
-  tag(6,6.33,'خروج به تراس','GARDEN',3.12,accent)
+  tag(sx+1.5,soft?4.68:5.45,'پذیرایی','LIVING',3.75)
+  tag(4.85,6.33,'خروج به تراس','GARDEN',3.12,accent)
  }
+ if(!up) posts(true)
+ else tag(6,8.25,"دیوارهای سبک روی سقف همکف","",3.1,grey)
  dim(left,-.42,right,-.42)
  dim(up?-.25:-1.4,up?8.93:10.12,up?12.25:13.4,up?8.93:10.12)
  const x=up?-1.35:-2.06
@@ -212,67 +211,181 @@ function drawing(kind) {
  dim(x,depth,x,up?8:9.3)
  tag(6,-1.33,'دیوار پشتی روی ضلع AB','',4.1,accent)
  }
- function parking(){
-  box(0,0,12,7.5,'#eef2ee',.35)
-  box(0,0,6.1,7.5,'#e1ece5',0)
+ function posts(labels){
+  for(const {x,z,id} of columns){
+   box(x-.2,z-.2,.4,.4,rust,.16,'white')
+   if(labels)tag(x,z,id,'',2.45,'white')
+  }
+ }
+ function grid(){
   for(let i=0;i<3;i++){
    const x=axesX[i],z=axesZ[i]
-   ln(x,-.86,x,8,.18,grey,'.12 .12')
-   ln(-.8,z,12.08,z,.18,grey,'.12 .12')
+   ln(x,-.86,x,7.92,.17,grey,'.12 .12')
+   ln(-.8,z,12.08,z,.17,grey,'.12 .12')
    if(i){dim(axesX[i-1],-.66,x,-.66);dim(-.69,axesZ[i-1],-.69,z)}
-   tag(x,8.35,'ABC'[i],'',3.85)
+   tag(x,8.23,'ABC'[i],'',3.85)
    tag(-.35,z,digits(i+1),'',3.6)
   }
-  for(const x of axesX)for(const z of axesZ)box(x-.2,z-.2,.4,.4,rust,.26,ink)
-  for (const z of [1.975,5.525]){
-   box(6.55,z-1.325,5,2.65,'#fffdf7',.18,accent,.09)
-   const x=6.8
-   box(x,z-.92,4.5,1.84,z<2?'#b4d5cc':'#dcbd9d',.3,ink,.28)
-   box(x+1.05,z-.81,2.82,1.62,'#486462',.25,ink,.24)
-   box(x+1.56,z-.68,1.84,1.36,'#f9f8f2',.24,grey,.1)
-   for(const side of [-1,1]){
-    box(x+.13,z+side*.61-.15,.12,.3,'#fffaf1')
-    box(x+4.25,z+side*.61-.15,.12,.3,'#b76747')
-   }
-   arrow(15.25,z,11.86,z)
-   tag(13.78,z-.48,'از رمپ','',3.8,rust)
-   tag(9.08,z,digits(z<2?'۰۱':'۰۲'),'',4.3)
-  }
-  tag(3.12,1.84,'فضای آزاد زیر بنا','',4.6)
-  tag(3.12,2.42,'تراز ‎−۱٫۳۰ متر','',3.7,accent)
-  tag(3.1,5.21,'ستون‌های فرضی','',4,rust)
-  tag(3.1,5.82,'۴۰ × ۴۰ سانتی‌متر','',3.8)
-  tag(13.8,3.76,'دهانهٔ خالص ۳٫۱۵','',3.6)
+  posts(true)
   tag(6,-1.55,'ضلع AB','',4,accent)
-  tag(6,8.94,'پیش‌طرح جانمایی ستون‌ها و محورهای شناژ • غیرقابل اجرا','',3.95,rust)
+ }
+ function car(z,i){
+  const x=carX
+  box(x,z-carW/2,carL,carW,i?'#dcbd9d':'#b4d5cc',.3,ink,.28)
+  box(x+1.05,z-.81,2.82,1.62,'#486462',.25,ink,.24)
+  box(x+1.56,z-.68,1.84,1.36,'#f9f8f2',.24,grey,.1)
+  for(const side of [-1,1]){
+   box(x+.13,z+side*.61-.15,.12,.3,'#fffaf1')
+   box(x+4.25,z+side*.61-.15,.12,.3,'#b76747')
+  }
+  tag(x+2.48,z,digits(i+1),'',4.3)
+ }
+ function egress(){
+  box(exitX,7.35,exitW,4.05,'#f3e5cd')
+  for(let j=0;j<=7;j++)ln(exitX,9.3+.3*j,exitX+exitW,9.3+.3*j)
+  arrow(4.85,6.1,4.85,11.28,rust,.55)
+ }
+ function parking(){
+  box(0,0,13.4,7.5,'#eef2ee',.35)
+  box(0,0,6.05,7.5,'#e1ece5',0)
+  box(0,0,13.4,.15,ink)
+  box(0,0,.16,7.5,ink)
+  box(0,7.35,exitX,.15,ink);box(exitX+exitW,7.35,13.4-exitX-exitW,.15,ink)
+  box(13.4,.15,2.47,7.2,'#e5e9e6',0)
+  box(13.18,.15,.13,7.2,'#568492')
+  grid()
+  bays.forEach((z,i)=>{
+   box(6.55,z-1.325,5,2.65,'#fffdf7',.18,accent,.09)
+   car(z,i)
+   arrow(15.48,z,12.08,z)
+   tag(14.55,z-.46,'از رمپ','',3.9,rust)
+   box(4.45,z+.94,4.75,.8,'#1679671f',0)
+   arrow(8.8,z+1.34,4.85,z+1.34,accent,.43)
+  })
+  box(4.45,3.535,.8,2.75,'#1679671f',0)
+  ln(4.85,3.135,4.85,6.685,.49,accent)
+  tag(2.94,1.84,'فضای آزاد زیر بنا','',4.55)
+  tag(2.94,2.43,'تراز ‎−۱٫۳۰ متر','',3.8,accent)
+  tag(2.25,5.34,'گذر ۸۰ سانتی','',4,accent)
+  tag(14.72,3.72,'دهانهٔ ۳٫۱۵','',3.6)
+  egress()
+  tag(2,8.93,'زیر تراس','',3.5,grey)
+  tag(2,10.36,'۸ پله تا باغ','',3.8,rust)
+  box(4.1,11.4,12, .92,'#f3e5cd',0)
+  arrow(4.85,11.86,15.92,11.86,rust,.49)
+  tag(10.1,11.01,'اتصال به پلهٔ ورودی خانه','',3.75,rust)
+  tag(10.1,9.5,'آبروی عرضی در پای رمپ','',3.6,grey)
+  ln(12.12,9.28,13.24,7.28,.21,grey)
+ }
+ function foundation(){
+  box(0,0,12,7.5,'#e4edeb',.43,ink)
+  for(let x=0;x<12;x+=.32)ln(x,0,x,7.5,.07,'#b6cdca')
+  for(const [x,z,a,b] of grids){ln(x,z,a,b,1.42,'#8eada4');ln(x,z,a,b,.34,accent)}
+  grid()
+  tag(3.2,1.86,'محدودهٔ پی یکپارچه','',4.3)
+  tag(3.2,2.49,'طرح مفهومی','',3.8,rust)
+  tag(9,1.98,'محور تقویت پی','',4.15)
+  tag(3.2,5.48,'شبکهٔ اتصال ستون‌ها','',3.83)
+  tag(9,5.5,'زیر پارکینگ','',3.95)
+  tag(6,8.96,'لبهٔ پی در ضلع AB داخل ملک می‌ماند','',3.9,accent)
+  tag(6,9.45,'خطوط سبز محور پیشنهادی شناژ یا نوار تقویت‌اند','',3.35,grey)
+ }
+ function motion(){
+  const [A,B,D]=parcel
+  poly([B,[B[0]+3.6,0],[roadX(17)+3.6,17],[roadX(17),17]],'#e3e7e5')
+  box(0,0,12,7.5,'#e4ede8')
+  poly(drive,'#eeefea')
+  poly(footpath,'#f6dfbd')
+  for(const pad of walkPads)box(...pad,'#f6dfbd',0)
+  for(const [x] of ramp)ln(x,.15,x,7.35,.32,grey,'.16 .15')
+  for(const [x,z] of gates)box(x-.2,z-.2,.4,.4,ink)
+  box(13.4,7.65,2.1,1.5,'#efcfaa')
+  egress()
+  posts(false)
+  bays.forEach((z,i)=>{
+   const path=route(z,.04),co=i?'#3c6998':accent
+   svg+='<g opacity=".11">'
+   for(let j=0;j<path.length;j+=5)poly(outline(path[j]),co,co,.02)
+   svg+='</g>'
+   for(let j=0;j<path.length;j+=90)poly(outline(path[j]),'none',co,.047)
+   svg+='<polyline fill="none" stroke="'+co+'" stroke-width=".08" points="'+path.map(p=>p.slice(0,2).join(',')).join(' ')+'"/>'
+   car(z,i)
+  })
+  tag(6,-.91,'پارکینگ','',8)
+  tag(18.9,-.91,'رمپ دو مسیر','',8)
+  tag(27,-.91,'درِ خودرو','',7.4)
+  tag(22.8,8.46,'درِ پیاده','',6.9,rust)
+  arrow(32.4,15.35,31.72,12.99,ink,1)
+  tag(28.55,14.9,'ورود از D','',7.2)
+  tag(10.18,14.5,'سبز و آبی، دو مسیر جایگزین ورود','',7.4,accent)
+  tag(10.18,15.86,'خروج با دنده‌عقب در همان مسیر','',6.75,grey)
  }
  function section(){
-  // Longitudinal cut through the first parking bay, looking toward AB.
-  poly([[-2,0],[0,0],[0,1.3],[13.4,1.3],[24.4,0],[26.8,0],[26.8,2.4],[-2,2.4]],'#e0d7c6')
-  box(0,1.3,13.4,.15,grey,0)
+  const pts=ramp.map(([x,h])=>[x,-h])
+  poly([[-2,0],[0,0],[0,1.3],...pts,[26.8,0],[26.8,2.45],[-2,2.45]],'#e0d7c6')
+  box(0,1.3,13.4,.15,grey,0);box(0,1.45,12,.43,'#92b4ac',0)
   box(0,-1.3,12,2.6,'#eef4f1',0)
   for(const [y,x,w,l,r] of [[-1.3,0,12,-1.4,14.8],[-4.36,.85,10.3,-.25,12.5]]){
-   box(x,y-3.06,w,3.06,pale,0)
-   box(l,y,r,.22,ink,0)
+   box(x,y-3.06,w,3.06,pale,0);box(l,y,r,.22,ink,0)
    for(const a of [x,x+w-.2])box(a,y-3.06,.2,3.06,ink,0)
    for(const a of [l,l+r])ln(a,y,a,y-1.04,.5)
   }
-  box(.6,-7.42,10.8,.22,ink,0)
-  poly([[.57,-7.42],[6,-8.7],[11.43,-7.42]],'#86a99b',ink,.09)
-  for(const x of axesX)box(x-.2,-1.08,.4,2.38,grey,0)
+  box(.6,-7.42,10.8,.22,ink,0);poly([[.57,-7.42],[6,-8.7],[11.43,-7.42]],'#86a99b',ink,.09)
+  for(const x of axesX){box(x-.2,-1.08,.4,2.38,grey,0);box(x-.2,-4.14,.4,2.84,grey,0)}
   box(0,-1.08,12,.18,grey,0)
   ln(-2,0,26.8,0,.26,accent,'.2 .12')
-  ln(13.4,1.3,24.4,0,.86,ink)
-  dim(13.4,2.15,24.4,2.15,'۱۱ متر')
+  for(let j=1;j<4;j++)ln(...pts[j-1],...pts[j],.82,ink)
+  dim(13.4,2.12,24.4,2.12,'۱۱ متر')
   tag(19.2,-.69,'شیب میانگین ۱۱٫۸٪','',6,rust)
   tag(23.2,-1.54,'تراز باغ ±۰٫۰۰','',5.7,accent)
   tag(6,-5.78,'طبقهٔ بالا  ‎+۴٫۳۶','',6.6)
-  tag(6,-2.62,'همکف  ‎+۱٫۳۰','',6.6)
+  tag(3.2,-2.62,'همکف  ‎+۱٫۳۰','',6.3)
   tag(3.22,.54,'پارکینگ  ‎−۱٫۳۰','',5.3)
   dim(-1.95,-1.3,-1.95,1.3,'۲٫۶۰',.36)
   dim(10.98,-.9,10.98,1.3,'۲٫۲۰',.36)
   tag(8.57,.61,'ارتفاع هدف','',4.35)
-  tag(12,3.03,'پروفیل مفهومی رمپ • شکست شیب، سرگیری و آبرو نیاز به طراحی دارند','',5.65,rust)
+  tag(12,3.34,'پروفیل طولی رمپ با نمایش ستون‌های محور ۲ در پس‌زمینه','',5.6,grey)
+  const xx=x=>(x-13.4)*2+1
+  for(let j=1;j<4;j++){
+   const [x,y]=ramp[j-1],[a,h]=ramp[j]
+   ln(xx(x),4.8-y,xx(a),4.8-h,1,accent)
+   dim(xx(x),7.15,xx(a),7.15,digits((a-x).toFixed(2)),.36)
+   tag(xx((x+a)/2),5.05+(2-j)*.55,j===2?'۱۳٫۶۸٪':'۶٫۸۴٪','',5,rust)
+  }
+  tag(12,7.86,'طول قطعات به متر • نمودار شیب بدون مقیاس','',4.68,grey)
+ }
+ function systems(){
+  for(const [x,y,w,d] of [[0,0,12,7.5],[14.85,0,10.3,6]]){
+   const up=x>0,dx=up?14:0
+   box(x,y,w,d,pale,.45,ink)
+   box(x+.2,.2,w-.4,d-.4,'#e1ece1',.1)
+   box(dx+3.75,0,4.4,3.44,pale,.23)
+   box(dx+flight.x,.2,flight.w,flight.d,'#e2dfd8')
+   box(dx+6.45,.2,1.6,2.7,'#c2dde5')
+   tag(dx+4.9,1.8,'پله','',4.6)
+   tag(dx+7.25,1.71,up?'حمام':'سرویس','',4)
+   box(dx+6.06,.47,.29,2.4,rust)
+   if(up){
+    for(const a of [17.75,22.15])ln(a,3.44,a,6,.45,ink)
+    tag(16.32,2.7,'خواب ۱','',5.3);tag(23.5,2.7,'خواب ۲','',5.3)
+    tag(19.95,4.65,'گردش و آشپزخانه','',4.85)
+   }else{
+    tag(2,1.97,'آشپزخانه','',5.2)
+    tag(6,5.51,'پذیرایی و غذاخوری','',5.35)
+   }
+   tag(dx+6,-.65,up?'طبقهٔ بالا':'همکف','',5.5,accent)
+  }
+  tag(19.96,7.12,'کمد قائم پیشنهادی کنار فضای خیس','',5,rust)
+  ln(20.24,2.6,20.24,3.43,.34,rust)
+  tag(12.8,8.63,'جمع‌آوری آب  /  نمای شماتیک پارکینگ و رمپ','',5.8,ink)
+  box(.1,9.61,12,4.44,'#e4edeb')
+  box(12.1,9.61,13,4.44,'#eee7d9')
+  box(13.2,9.61,.3,4.44,'#347693')
+  box(24.4,9.61,.3,4.44,'#347693')
+  for(const z of [10.26,12.97])arrow(23.65,z,13.87,z,'#347693',.7)
+  tag(18.9,11.67,'آبرو در ابتدا و انتهای رمپ','',5.5)
+  tag(6.14,11.84,'پارکینگ و تهویهٔ مستقل','',5.5)
+  tag(12.5,14.61,'خروج آب و نیاز به پمپ پس از تعیین تراز تخلیه بررسی شود','',4.6,grey)
  }
  function site(){
   const [A,B,D,C]=parcel
@@ -284,13 +397,18 @@ function drawing(kind) {
   box(-1.4,0,14.8,9.3,'#ebd1ac')
   box(0,0,12,7.5,ink)
   box(13.4,7.65,2.1,1.5,'#c28e63')
-  poly([[12,.4],[24.4,.4],[roadX(4.6),4.6],[roadX(8.1),8.1],[24.4,7.1],[12,7.1]],'#cbd1cb')
-  for(let i=0;i<11;i++)ln(13.4+i,.4,13.4+i,7.1,.5,'#adbbba')
+  poly(drive,'#cbd1cb')
+  for(let i=0;i<11;i++)ln(13.4+i,.15,13.4+i,7.35,.5,'#adbbba')
   arrow(24,3.48,13.6,3.48,accent,1.6)
   tag(18.86,2.17,'رمپ خودرو','',10.7)
-  poly([[roadX(8.1),8.1],[28,9.18],[15.5,9.18],[15.5,7.65],[28,7.65],[roadX(7.5),7.5]],'#f6e5cb')
+  poly(footpath,'#f6e5cb')
+  for(const pad of walkPads)box(...pad,'#f6e5cb',.12)
+  box(exitX,9.3,exitW,2.1,'#c28e63')
   arrow(28,8.4,14,8.4,rust,1.27)
-  tag(21.3,10.5,'مسیر پیاده','',10.4,rust)
+  arrow(4.85,9.5,4.85,12,rust,1.02)
+  arrow(4.85,12,16.55,12,rust,1.02)
+  arrow(16.55,12,16.55,8.4,rust,1.02)
+  tag(22.8,10.5,'مسیر پیاده','',10.4,rust)
   tag(6,3.64,'دوبلکس','',13,'white')
   box(1,12.9,10,6.2,'#fcf3df')
   box(2,14,8,4,'#64b7c5')
@@ -298,12 +416,14 @@ function drawing(kind) {
   box(-6,19,4,4,'#d7b892')
   tag(-4,21,'آلاچیق','',10)
   tag(6,-1.48,'دیوار پشت بنا روی ضلع AB','',11.4,accent)
-  tag(34,6.45,'درِ باغ','',11.4,rust)
-  ln(roadX(4.6),4.6,roadX(8.1),8.1,3.6,rust)
+  tag(33,4.15,'سواره','',10,rust)
+  tag(34,8.5,'پیاده','',10,rust)
+  ln(...gates[0],...gates[1],3.6,accent);ln(...gates[1],...gates[2],3.6,rust)
+  for(const [x,z] of gates)box(x-.2,z-.2,.4,.4,ink)
   ;[A,B,C,D].forEach(([x,y],i)=>tag(x,y+(i<2?-1.1:1.26),'ABCD'[i],'',14))
   tag(12,23.5,'باغ','',14,accent)
   tag(34,16,'کوچه','',11,ink,74)
  }
- ;({ground:floor,upper:floor,parking,section,site})[kind]()
+ ;({ground:floor,upper:floor,parking,section,site,foundation,motion,systems})[kind]()
  return '<svg xmlns="http://www.w3.org/2000/svg" direction="rtl" text-anchor="middle" viewBox="'+views[kind].join(' ')+'">'+svg+'</svg>'
 }

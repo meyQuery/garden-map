@@ -63,16 +63,16 @@
       bar.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),direction.clone().normalize());
     }
   }
-  const [site,garage,lower,upper,roofGroup,stairs,terrain]=Array.from({length:7},()=>new THREE.Group())
-  scene.add(site,garage,lower,upper,roofGroup,stairs,terrain)
+  const [site,garage,lower,upper,roofGroup,stairs,terrain,frameBase,posts,beams,cars,exit,retaining]=Array.from({length:13},()=>new THREE.Group())
+  scene.add(site,garage,lower,upper,roofGroup,stairs,terrain,frameBase,posts,beams,cars,exit,retaining)
   const timber=0xc19668,sage=0x8eb4a3
   for(const up of [false,true]){
     layer=up?upper:lower
     const y=up?4.36:1.3, edge=up?.85:0,depth=up?6:7.5,l=up?-.25:-1.4,r=12-l,d=up?8:9.3
     if(up){
-      block(l,0,y-.22,4.15-l,d,.22,slab)
-      block(6.25,0,y-.22,r-6.25,d,.22,slab)
-      block(4.15,3.44,y-.22,2.1,d-3.44,.22,slab)
+      block(l,0,y-.22,flight.x-l,d,.22,slab)
+      block(5.95,0,y-.22,r-5.95,d,.22,slab)
+      block(flight.x,3.44,y-.22,2.1,d-3.44,.22,slab)
     }else block(l,0,y-.22,r-l,d,.22,slab)
     rail(l,.04,y,l,d);rail(l,d,y,r,d);rail(r,0,y,r,up?d:7.65)
     if(!up)rail(r,9.15,y,r,d)
@@ -96,38 +96,48 @@
       }
       piece(start,end-start,0,2.84,plaster)
     }
-    facade(depth-.2,edge,12-edge,up?[[1.72,1.6,0],[4.42,2.23,1.05],[6.9,.98,0],[8.68,1.6,0]]:[[.85,2.7,.58],[4.7,2.6,0],[8.45,2.7,.58]])
-    facade(edge,.2,depth-.2,up?[[2.9,1.5,.75]]:[[1.25,1.45,1.04],[4.4,1.8,.7]],true)
-    facade(11.8-edge,.2,depth-.2,up?[[2.9,1.5,.75]]:[[1.2,1.3,.75],[3.2,1.1,0,true],[5.2,1.35,.75]],true)
-    wall(4.05,.2,.1,up?3.55:3.24);wall(6.25,.2,.1,3.24);wall(7.95,.2,.1,up?3.55:2.8)
-    wall(6.35,2.9,.65,.1);wall(7.8,2.9,.15,.1)
+    const holes=openings[+up]
+    facade(depth-.2,edge,12-edge,holes.front)
+    facade(edge,.2,depth-.2,holes.left,true)
+    facade(11.8-edge,.2,depth-.2,holes.right,true)
+    wall(3.75,.2,.1,up?3.55:3.24);wall(5.95,.2,.5,3.24);wall(8.05,.2,.1,up?3.55:2.8)
+    wall(6.45,2.9,.65,.1);wall(7.9,2.9,.15,.1)
+    block(6.5,2.15,y,.42,.55,.81,plaster)
+    block(6.48,1.31,y,.55,.45,.44,plaster)
+    block(6.49,.26,y,1.52,.88,up?.09:1.75,up?glass:timber)
     if(up){
-      for(const x of [4.05,7.95])wall(x,4.65,.1,1.15)
-      for(const [x,w] of [[1.75,1.6],[8.92,1.15]]){
+      for(const x of [3.75,8.05])wall(x,4.65,.1,1.15)
+      for(const [x,w] of [[1.6,1.6],[8.975,1.15]]){
         block(x,.27,y,w,2.05,.52,sage)
         block(x+.1,.33,y+.52,w-.2,.38,.11,plaster)
       }
+      for(const x of [1.08,10.36])block(x,4.46,y,.56,1.31,2,timber)
+      block(10.39,2.47,y,.53,1.02,.78,timber)
+      block(9.93,2.78,y,.41,.42,.45,sage)
+      for(const x of [4.73,5.31,5.89])for(const z of [6.15,7.48])block(x,z,y,.43,.37,.45,sage)
       block(4.16,5.17,y,2.62,.62,.9,timber)
       block(4.62,6.55,y,1.82,.9,.75,timber)
       block(.08,7,y,1.48,.76,.55,sage)
     }else{
-      block(.24,.24,y,3.75,.61,.9,timber);block(.24,.85,y,.61,1.88,.9,timber)
-      block(1.7,2.27,y,1.86,.68,.9,timber);block(1.58,5.36,y,1.82,.9,.75,timber)
+      block(.43,.24,y,3.25,.61,.9,timber);block(.43,.85,y,.61,1.88,.9,timber)
+      block(1.68,2.27,y,1.7,.68,.9,timber);block(1.58,5.36,y,1.82,.9,.75,timber)
       for(const x of [1.69,2.27,2.85])for(const z of [4.96,6.29])block(x,z,y,.43,.37,.45,sage)
-      block(7.55,4.6,y,3,.8,.55,sage);block(7.55,5.55,y,.8,1.4,.55,sage)
-      block(8.83,5.86,y,1.35,.67,.42,timber)
-      block(8.17,.27,y,2.4,.62,2,timber)
+      block(7.05,5.33,y,2.85,.72,.55,sage);block(7.05,6.15,y,.8,.85,.55,sage)
+      block(8.33,6.24,y,1.35,.67,.42,timber)
+      block(10.51,5.65,y,.36,1.34,.57,timber)
+      block(10.97,1.07,y,.72,1.55,.48,sage)
+      block(8.27,.27,y,2.4,.62,2,timber)
       for(let i=0;i<7;i++)block(13.4+i*.3,7.65,0,.3,1.5,1.3*(7-i)/8,stair)
       for(const z of [7.65,9.15])rail(13.4,z,1.3,15.5,z,.16)
     }
   }
   layer=stairs
-  block(4.15,.2,2.66,2.1,1,.17,stair)
+  block(flight.x,.2,2.66,2.1,1,.17,stair)
   for(let i=0;i<8;i++){
-    block(4.15,3.16-i*.28,1.3+i*.17,1,.28,.17,stair)
-    block(5.25,1.2+i*.28,2.83+i*.17,1,.28,.17,stair)
+    block(flight.x,3.16-i*.28,1.3+i*.17,1,.28,.17,stair)
+    block(4.95,1.2+i*.28,2.83+i*.17,1,.28,.17,stair)
   }
-  rail(5.2,3.44,1.3,5.2,1.2,2.83);rail(5.2,1.2,2.83,5.2,3.44,4.36)
+  rail(4.9,3.44,1.3,4.9,1.2,2.83);rail(4.9,1.2,2.83,4.9,3.44,4.36);layer=upper;rail(3.86,3.43,4.36,4.91,3.43)
   layer=roofGroup
   block(.62,0,7.2,10.76,6.36,.22,slab)
   const gable=new THREE.Shape()
@@ -139,20 +149,53 @@
     panel.scale.set(5.65,.14,6.44)
     panel.rotation.z=-sign*Math.atan(1.28/5.38)
   }
-  layer=garage
-  block(0,0,-1.45,13.4,7.5,.15,base)
-  for(const x of axesX)for(const z of axesZ)block(x-.2,z-.2,-1.3,.4,.4,2.38,slab)
+  layer=frameBase
+  block(0,0,-1.89,12,7.5,.4,0x829e9d)
+  for(const [x,z,a,b] of grids)block(x-.19,z-.19,-1.49,a-x+.38,b-z+.38,.04,metal)
+  layer=posts
+  for(const {x,z} of columns)block(x-.2,z-.2,-1.45,.4,.4,5.59,0xb4784b)
+  layer=beams
   for(const z of axesZ)block(0,z-.2,.9,12,.4,.18,base)
   for(const x of axesX)block(x-.2,0,.9,.4,7.5,.18,base)
-  for(const z of [1.975,5.525]){
-    const c=z<2?0x87b6bd:0xe6a66f
-    block(6.8,z-.92,-1.06,4.5,1.84,.62,c)
-    block(7.83,z-.83,-.44,2.83,1.66,.58,metal)
-    block(8.05,z-.84,.14,2.43,1.68,.06,c)
-    for(const x of [7.65,10.42])for(const a of [-1,1]){
-      const wheel=mesh(new THREE.CylinderGeometry(.31,.31,.22,20),0x293939)
-      wheel.rotation.x=Math.PI/2;wheel.position.set(x,-.99,z+a*.85)
+  layer=garage
+  block(0,0,-1.45,13.4,7.5,.15,base)
+  for(const z of bays)for(const edge of [z-1.325,z+1.325])block(6.55,edge,-1.299,5,.045,.009,plaster)
+  layer=retaining
+  block(0,0,-1.3,.16,7.5,1.3,base)
+  block(0,0,-1.3,24.4,.15,1.31,base)
+  block(0,7.35,-1.3,exitX,.15,1.31,base)
+  block(exitX+exitW,7.35,-1.3,24.4-exitX-exitW,.15,1.31,base)
+  for(const x of [exitX-.14,exitX+exitW])block(x,7.5,-1.3,.14,3.9,1.31,base)
+  layer=exit
+  block(exitX,7.35,-1.45,exitW,1.95,.15,stair)
+  for(let i=0;i<7;i++)block(exitX,9.3+i*.3,-1.45,exitW,.3,.15+1.3*(i+1)/8,stair)
+  for(const x of [exitX-.06,exitX+exitW+.06])rail(x,9.3,0,x,11.4)
+  for(const [x,z,w,d] of walkPads)block(x,z,.001,w,d,.012,0xe3c699)
+  for(const z of [.08,7.42])rail(13.45,z,.02,24.36,z)
+  for(const x of [13.22,24.47])block(x,.15,level(x),.12,7.2,.015,metal)
+  const parkingPosts=new THREE.Group()
+  scene.add(parkingPosts);layer=parkingPosts
+  for(const {x,z} of columns)block(x-.2,z-.2,-1.3,.4,.4,2.2,0xb4784b)
+  const vehicles=bays.map((z,i)=>{
+    const car=new THREE.Group()
+    cars.add(car);layer=car
+    const paint=i?0xe6a66f:0x87b6bd
+    block(-3.65,-.92,.24,carL,carW,.62,paint)
+    block(-2.62,-.83,.86,2.83,1.66,.58,metal)
+    block(-2.4,-.84,1.44,2.43,1.68,.06,paint)
+    for(const x of [-2.8,0])for(const a of [-1,1]){
+      const wheel=mesh(new THREE.CylinderGeometry(.31,.31,.2,20),0x293939)
+      wheel.rotation.x=Math.PI/2;wheel.position.set(x,.31,a*.81)
+      block(-3.66,a*.64-.14,.57,.02,.28,.12,0xfffae7)
     }
+    return car
+  })
+  const paths=bays.map(z=>route(z,.03))
+  function positionCar(car,p){
+    const [x,z,c,s]=p
+    const slope=Math.atan2(level(x+2.8*c)-level(x),2.8)
+    car.position.set(x,level(x)+.016,z)
+    car.rotation.set(0,Math.atan2(s,-c),-slope,'YXZ')
   }
   layer=site
   function land(points,y,c){
@@ -161,17 +204,19 @@
     m.rotation.x=-Math.PI/2;m.position.y=y;m.castShadow=false
   }
   const [A,B,D,C]=parcel
-  land([A,[0,0],[0,7.5],[24.4,7.5],[24.4,0],B,D,C],0,0xb6cfaa)
+  land([A,[0,0],[0,7.5],[exitX,7.5],[exitX,11.4],[exitX+exitW,11.4],[exitX+exitW,7.5],[24.4,7.5],[24.4,0],B,D,C],0,0xb6cfaa)
   land([B,[B[0]+3.6,0],[D[0]+3.6,D[1]],D],.01,0xd1d4ce)
-  land([[24.4,.4],[roadX(4.6),4.6],[roadX(8.1),8.1],[24.4,7.1]],.03,base)
-  block(15.5,7.65,0,13,1.5,.04,0xe6d4bb)
-  for(const z of [4.6,8.1])block(roadX(z)-.2,z-.2,0,.4,.4,2.1,timber)
+  land([[24.4,.15],gates[0],gates[1],[24.4,7.35]],.025,base)
+  land(footpath,.025,0xe3c699)
+  for(const [x,z] of gates)block(x-.2,z-.2,0,.4,.4,2.1,timber)
   layer=terrain
-  const ramp=mesh(cube,0xadb5b1)
-  ramp.position.set(18.9,-.72,3.75);ramp.scale.set(Math.hypot(11,1.3),.14,7.5)
-  ramp.rotation.z=Math.atan(1.3/11)
-  for(const z of [0,7.35])block(0,z,-1.3,24.4,.15,1.31,base)
-  block(0,0,-1.3,.16,7.5,1.3,base)
+  for(let i=1;i<ramp.length;i++){
+    const [a,y]=ramp[i-1],[b,h]=ramp[i]
+    const strip=mesh(cube,0xadb5b1)
+    strip.position.set((a+b)/2,(y+h)/2-.07,3.75)
+    strip.scale.set(Math.hypot(b-a,h-y),.14,7.2)
+    strip.rotation.z=Math.atan2(h-y,b-a)
+  }
   layer=site
   block(1,12.9,0,10,6.2,.09,0xf2e5cf);block(2,14,.09,8,4,.05,0x45adc1)
   block(-6,19,0,4,4,.2,timber);block(-6,19,2.55,4,4,.16,roof)
@@ -181,8 +226,25 @@
     mesh(new THREE.DodecahedronGeometry(1.62,1),0x6a986d).position.set(x,2.76,z)
   }
   layer=terrain
-  land([[-3,0],[0,0],[0,7.5],[18,7.5],[18,11],[-3,11]],-.01,0xb6cfaa)
-  block(15.5,7.65,-.01,2.5,1.5,.04,0xe6d4bb)
+  land([[-3,0],[0,0],[0,7.5],[exitX,7.5],[exitX,11.4],[exitX+exitW,11.4],[exitX+exitW,7.5],[18,7.5],[18,12.85],[-3,12.85]],-.01,0xb6cfaa)
+  block(15.5,7.75,-.01,2.5,1.3,.025,0xe3c699)
+  const driveControls=document.getElementById('drive-controls')
+  const scrub=document.getElementById('progress')
+  function move(){
+    const active=+document.getElementById('bay').value
+    vehicles.forEach((car,i)=>{
+      const path=paths[i],t=driveControls.hidden||i!==active?1:scrub.value/100
+      positionCar(car,path[Math.round(t*(path.length-1))])
+    })
+    document.getElementById('position').textContent=digits(scrub.value)+'٪'
+    renderer.shadowMap.needsUpdate=true
+    refresh()
+  }
+  scrub.oninput=move;document.getElementById('bay').onchange=move
+  const upperFrame=new THREE.Group()
+  scene.add(upperFrame);layer=upperFrame
+  for(const x of axesX)block(x-.2,0,3.96,.4,7.5,.18,base)
+  for(const z of axesZ)block(0,z-.2,3.96,12,z===.2?.2:.4,.18,base)
   const target=new THREE.Vector3()
   const {clamp}=THREE.MathUtils
   const controls=document.querySelector('#view .controls')
@@ -209,18 +271,28 @@
     })
   }
   function select(mode){
-    site.visible=mode==='site'
-    terrain.visible=site.visible||mode==='house'
-    lower.visible=mode!=='parking'
+    const driving=mode==='drive', steel=mode==='structure',park=mode==='parking'
+    site.visible=mode==='site'||driving
+    terrain.visible=site.visible||mode==='house'||park
+    exit.visible=retaining.visible=terrain.visible||park
+    lower.visible=!(park||driving||steel)
     upper.visible=lower.visible && mode!=='ground'
     stairs.visible=lower.visible
-    roofGroup.visible=site.visible||mode==='house'
-    garage.visible=mode!=='upper'
-    if(site.visible)target.set(10,0,15)
-    else target.set(6,mode==='parking'?0:3.6,4)
-    angle=site.visible?.19:roofGroup.visible?.67:.12
-    elevation=site.visible?.95:roofGroup.visible?.42:1.27
-    zoom=1;span=site.visible?48:mode==='parking'?12:16
+    roofGroup.visible=mode==='site'||mode==='house'
+    garage.visible=mode!=='upper'&&!steel
+    cars.visible=!steel&&mode!=='upper'
+    posts.visible=beams.visible=!park&&!driving
+    upperFrame.visible=frameBase.visible=steel
+    // Separate the lower segments for the unobstructed parking cut.
+    parkingPosts.visible=park||driving
+    driveControls.hidden=!driving
+    if(driving)target.set(17,0,6.5)
+    else if(site.visible)target.set(10,0,15)
+    else target.set(steel?6:7,steel?1.4:park?0:3.6,park?6:5)
+    angle=driving?0:site.visible?.19:roofGroup.visible||steel?.67:.12
+    elevation=driving?1.47:site.visible?.95:roofGroup.visible||steel?.47:1.35
+    zoom=1;span=driving?26:site.visible?48:park?17:steel?14:17
+    move()
     renderer.shadowMap.needsUpdate=true
     for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
     refresh()
@@ -287,5 +359,9 @@
     else return;
     e.preventDefault();
   });
-  new ResizeObserver(resize).observe(canvas);home();resize()
+  new ResizeObserver(resize).observe(canvas)
+  const initial=new URLSearchParams(location.search).get('mode')
+  if([...controls.querySelectorAll('[data-mode]')].some(btn=>btn.dataset.mode===initial))select(initial)
+  else home()
+  resize()
 })();
