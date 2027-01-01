@@ -184,6 +184,16 @@
   land([[-3,0],[0,0],[0,7.5],[18,7.5],[18,11],[-3,11]],-.01,0xb6cfaa)
   block(15.5,7.65,-.01,2.5,1.5,.04,0xe6d4bb)
   const target=new THREE.Vector3()
+  const {clamp}=THREE.MathUtils
+  const controls=document.querySelector('#view .controls')
+  guide.textContent='برای چرخش بکشید. برای جابه‌جایی، با دو انگشت یا نگه‌داشتن Shift بکشید. برای زوم، دو انگشت را باز و بسته کنید یا بعد از کلیک روی مدل، چرخ موس را بچرخانید.'
+  for(const [label,action] of [['زوم ＋',()=>orbit(0,0,1.2)],['زوم −',()=>orbit(0,0,1/1.2)],['بازنشانی',()=>select(controls.querySelector('[data-mode][aria-pressed=true]').dataset.mode)]]){
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=label
+    button.onclick=action
+    controls.append(button)
+  }
   let angle,elevation,zoom,frame,span
   function refresh(){
     if(frame)return
@@ -228,13 +238,20 @@
     zoom=clamp(zoom*scale,0.67,2.4);
     refresh();
   }
+  function pan(dx,dy){
+    const units=(camera.top-camera.bottom)/canvas.clientHeight
+    target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,0),-dx*units)
+    target.addScaledVector(new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld,1),dy*units)
+    refresh()
+  }
   const fingers=new Map();
   function distance() {
     const [a,b]=fingers.values();
     return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
   }
   canvas.addEventListener('pointerdown', e => {
-    if(e.button!==0) return;
+    if(e.button!==0 || fingers.size>=2) return;
+    canvas.focus({preventScroll:true});
     canvas.setPointerCapture(e.pointerId);
     fingers.set(e.pointerId,e);
   });
@@ -243,7 +260,11 @@
     if(!prev) return;
     const before=fingers.size===2 ? distance() : 0;
     fingers.set(e.pointerId,e);
-    if(before) orbit(0,0,distance()/before);
+    const dx=e.clientX-prev.clientX,dy=e.clientY-prev.clientY
+    if(before) {
+      pan(dx/2,dy/2)
+      orbit(0,0,distance()/before)
+    } else if(e.shiftKey) pan(dx,dy)
     else if(fingers.size===1) {
       const rate=Math.PI/Math.min(canvas.clientWidth,600);
       orbit((e.clientX-prev.clientX)*rate,(e.clientY-prev.clientY)*rate);
@@ -253,9 +274,10 @@
     canvas.addEventListener(type,e=>fingers.delete(e.pointerId));
   }
   canvas.addEventListener('wheel',e=>{
-    if(document.activeElement!==canvas || e.ctrlKey) return;
+    if(document.activeElement!==canvas) return;
     e.preventDefault();
-    orbit(0,0,Math.exp(-clamp(e.deltaY,-150,150)*0.0016));
+    const amount=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?canvas.clientHeight:1)
+    orbit(0,0,Math.exp(-clamp(amount,-150,150)*(e.ctrlKey?.009:.0016)));
   },{passive:false});
   canvas.addEventListener('keydown', e => {
     const actions={ArrowRight:[0.18,0],ArrowLeft:[-0.18,0],ArrowUp:[0,0.12],ArrowDown:[0,-0.12],
