@@ -6,7 +6,7 @@ function drawing(kind) {
  kind=kind.replace('Dims','')
  const up=kind==='upper', soft=true
  let svg=''
- const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,11.4],parking:[-1.85,-1.95,18.3,14.4],foundation:[-2,-2.1,16,11.8],motion:[-1,-1.7,36,19.5],section:[-2.8,-9.6,30,17.8],systems:[-2,-1.25,28.5,16.3],site:[-18.7,-3.3,60,38]}
+ const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,12.15],parking:[-1.85,-1.95,18.3,14.4],foundation:[-2,-2.1,16,11.8],motion:[-1,-1.7,36,19.5],section:[-2.8,-9.6,30,17.8],systems:[-2,-1.25,28.5,16.3],site:[-18.7,-3.3,60,38]}
  const box=(x,y,w,h,fill='none',weight=.2,color=grey,rad=0)=>svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+weight/10+'"/>'
  const ln=(x,y,j,z,w=.22,col=grey,dash='')=>svg+='<line x1="'+x+'" y1="'+y+'" x2="'+j+'" y2="'+z+'" stroke="'+col+'" stroke-width="'+w/10+'" stroke-dasharray="'+(dash||'none')+'"/>'
  const oval=(x,y,w,h,fill='none')=>svg+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+fill+'" stroke="'+grey+'" stroke-width=".017"/>'
@@ -51,7 +51,7 @@ function drawing(kind) {
    ln(...step(i*Math.PI/32),...step((i+1)*Math.PI/32),.15,grey)
   }
  }
- function side(l,holes){
+ function side(l,holes,end=depth){
   let cursor=.2
   for(let [start,w,sill,door] of holes){
    wall(l,cursor,.2,start-cursor)
@@ -64,17 +64,14 @@ function drawing(kind) {
    if(!soft)tag(l+(l<1?-.22:.43),start+w/2,(door?'D ':'W ')+num(w),(door?'D ':'W ')+num(w),2.6,grey,-90)
    cursor=start+w
   }
-  wall(l,cursor,.2,depth-.2-cursor)
+  wall(l,cursor,.2,end-.2-cursor)
  }
  layer('FLOOR')
  if(up){
-  box(-.25,0,12.5,8,soft?'#f1e4cd':'white',.48)
-  for(let i=1;i<40;i++){
-   let j=i*.2
-   if(j>depth)ln(-.25,j,12.25,j,.1,'#c4b8a2')
-   else for(let z of [-.25,11.15])ln(z,j,z+1.1,j,.1,'#c4b8a2')
+  for(const [,[x,z,w,h]] of decks){
+   box(x,z,w,h,'#f1e4cd',0)
+   for(let j=z+.2;j<z+h-.01;j+=.2)ln(x,j,x+w,j,.1,'#c4b8a2')
   }
-  box(-.18,.07,12.36,7.86,'none',.26)
  }
  else {
   box(-1.4,0,14.8,9.3,'#f1e4cd',.48)
@@ -93,7 +90,8 @@ function drawing(kind) {
   arrow(12.7,7.85,12.7,4.75)
   arrow(12.7,4.75,12.12,4.75)}
  }
- box(left,0,right-left,depth,soft?pale:'white',0)
+ if(up)for(const piece of enclosed)box(...piece,pale,0)
+ else box(left,0,right-left,depth,pale,0)
  if(soft){
   box(6.45,.2,1.6,2.7,'#e1ecec',0)
   if(up){
@@ -111,8 +109,14 @@ function drawing(kind) {
  }
  wall(left,0,right-left,.2)
  side(left,holes.left)
- side(right-.2,holes.right)
- horiz(left,depth-.2,right,holes.front.map(([x,w,h])=>[x,w,h?'window':'slide']))
+ side(right-.2,holes.right,up?loft.bedDepth:depth)
+ const glazing=holes.front.map(([x,w,h])=>[x,w,h?'window':'slide'])
+ if(up){
+  horiz(left,depth-.2,loft.split,glazing.filter(([x])=>x<loft.split))
+  horiz(loft.split,loft.bedDepth-.2,right,glazing.filter(([x])=>x>=loft.split))
+  for(let i=1;i<balconyEdge.length;i++)ln(...balconyEdge[i-1],...balconyEdge[i],.52,ink)
+  for(const [x,z] of balconyEdge)box(x-.045,z-.045,.09,.09,ink,0)
+ }else horiz(left,depth-.2,right,glazing)
  // Two equal flights share an intermediate landing at the rear.
  wall(a-.1,.2,.1,3.24)
  wall(b,.2,.5,up?2.8:3.24)
@@ -122,7 +126,11 @@ function drawing(kind) {
  if(up){
   for(const wallRect of loft.partition)wall(...wallRect)
   ln(5.95,3,5.95,3.44,.45,ink)
-  if(!measures)for(const [x,z,w] of [loft.mainDoor,loft.bedroomDoor])swing(x,z,0,w,w,0)
+  if(!measures){
+   const [x,z,w]=loft.mainDoor,[x2,z2,w2]=loft.bedroomDoor
+   swing(x,z,0,w,w,0)
+   swing(x2,z2+w2,0,-w2,w2,0)
+  }
  }
  if(measures){
   const fmt=sizes
@@ -132,11 +140,14 @@ function drawing(kind) {
    if(name==='داکت'){
     tag(mid,y,pair+' ‌ | ‌ '+area,'',2.92,'white',-90)
    }else if(side){
-    tag(mid,y,name+' ‌ ‌ '+pair+' ‌ ‌ | ‌ ‌ '+area,'',3.65,rust,-90)
+    if(up){
+     tag(mid-.21,y,name,'',3.18,rust,-90)
+     tag(mid+.17,y,pair+' ‌ | ‌ '+area,'',3.05,ink,-90)
+    }else tag(mid,y,name+' ‌ ‌ '+pair+' ‌ ‌ | ‌ ‌ '+area,'',3.65,rust,-90)
    }else if(h<.5){
     tag(mid,y,pair+' ‌ | ‌ '+area,'',2.45,ink)
    }else{
-    const compact=w<2||h<=1,dy=h<=1?.27:.36
+    const compact=w<2||h<=1.15,dy=h<=1.15?.27:.36
     tag(mid,y-dy,name,'',compact?2.9:4,name.startsWith('تراس')?rust:ink)
     tag(mid,y,pair,'',compact?3:3.75,ink)
     tag(mid,y+dy,area,'',compact?3:3.65,accent)
@@ -192,8 +203,17 @@ function drawing(kind) {
  if(up){
   const f=loft.furniture
   bed(f.mainBed,'#9cb9ae');bed(f.singleBed,'#c3d6db')
-  for(const [x,z,w,d] of [f.mainCloset,f.closet,f.fridge]){
-   box(x,z,w,d,wood);ln(x,z,x+w,z+d)
+  for(const rect of [f.mainCloset,f.closet,f.fridge]){
+   const [x,z,w,d]=rect
+   box(x,z,w,d,wood)
+   if(rect===f.fridge)ln(x,z,x+w,z+d)
+   else if(w>d){
+    ln(x,z+.06,x+w*.55,z+.06,.35,ink);ln(x+w*.45,z+.12,x+w,z+.12,.35,ink)
+    tag(x+w/2,z+.34,'کمد ریلی','',2.62)
+   }else{
+    ln(x+w-.06,z,x+w-.06,z+d*.55,.35,ink);ln(x+w-.12,z+d*.45,x+w-.12,z+d,.35,ink)
+    tag(x+.24,z+d/2,'کمد ریلی','',2.62,ink,-90)
+   }
   }
   ln(4.92,3.43,3.87,3.43,.52,ink)
   for(const top of [f.counter,f.returnTop])box(...top,wood)
@@ -203,16 +223,23 @@ function drawing(kind) {
   oval(1.69,.55,.049,.049,grey)
   sofa(...f.couch)
   box(...f.table,wood)
-  for(const chair of [f.chair1,f.chair2])box(...chair,cloth)
-  arrow(5.45,4.55,5.45,7.17,accent,.39)
-  tag(8.27,5.56,'خواب اصلی','',2.98)
-  tag(9.92,3.13,'خواب دوم','',3.5)
+  for(const chair of [f.chair1,f.chair2]){
+   box(...chair,cloth,.2,grey,.045)
+   const x=chair[0]+(chair===f.chair1?.055:chair[2]-.055)
+   ln(x,chair[1],x,chair[1]+chair[3],.47,accent)
+  }
+  arrow(5.10,4.55,5.10,7.17,accent,.39)
+  tag(8.23,5.51,'خواب اصلی','',2.76)
+  tag(9.85,2.77,'خواب دوم','',3.45)
   tag(3,5.92,'نشیمن رو به باغ','',3.75,accent)
   tag(2.15,1.48,'آشپزخانه','',3.25)
   tag(2.15,1.88,'۷٫۲۹ مترمربع','',2.81,rust)
-  tag(5.45,7.55,'خروج به تراس','',3.1,accent)
-  tag(2.44,7.43,'تراس سه‌طرفه','',3.75,rust)
-  tag(.3,2,'۱٫۱۰ متر','1.10 m',2.9,rust,-90)
+  tag(5.10,7.55,'خروج به تراس','',3.1,accent)
+  tag(2.14,7.36,'تراس نشیمن  ‌•‌  عمق ۲ متر','',3.58,rust)
+  tag(.3,4.95,'۱٫۱۰ متر','',3.1,rust,-90)
+  tag(9.48,7.64,'عمق ۱٫۱۰ متر','',3.14,rust)
+  tag(9.61,5.45,'۱٫۶۰ × ۲٫۰۵','',2.62)
+  tag(9.55,1.56,'۱٫۰۰ × ۲٫۰۵','',2.83,ink,-90)
  }else{
   let kl=.43,kw=3.25
   box(kl,.24,kw,.61,wood)
@@ -244,12 +271,16 @@ function drawing(kind) {
  }
  }
  if(!up) posts(true)
- else tag(6,8.25,"دیوارهای سبک روی سقف همکف","",3.1,grey)
  dim(left,-.42,right,-.42)
- dim(up?-.25:-1.4,up?8.93:10.12,up?12.25:13.4,up?8.93:10.12)
+ dim(up?-.25:-1.4,up?9.72:10.12,up?12.25:13.4,up?9.72:10.12)
  const x=up?-1.35:-2.06
  dim(x,0,x,depth)
- dim(x,depth,x,up?8:9.3)
+ dim(x,depth,x,up?gardenEnd:9.3)
+ if(up){
+  dim(13.45,0,13.45,loft.bedDepth)
+  dim(13.45,loft.bedDepth,13.45,bedEnd)
+  tag(9.51,8.89,'مجموع با تراس ‌ '+sizes(loftGross+deckGross)+' م²','',3.5,accent)
+ }
  tag(6,-1.33,'دیوار پشتی روی ضلع AB','',4.1,accent)
  }
  function posts(labels){
@@ -404,6 +435,10 @@ function drawing(kind) {
    const up=x>0,dx=up?14:0
    box(x,y,w,d,pale,.45,ink)
    box(x+.2,.2,w-.4,d-.4,'#e1ece1',.1)
+   if(up){
+    box(dx+loft.split,d-.2,11.15-loft.split,loft.bedDepth-d+.2,pale,.28,ink)
+    box(dx+loft.split+.1,d-.28,4,loft.bedDepth-d+.08,'#e1ece1',0)
+   }
    box(dx+3.75,0,2.2,3.44,pale,.23);box(dx+5.95,0,2.2,3,pale,.23)
    box(dx+flight.x,.2,flight.w,flight.d,'#e2dfd8')
    box(dx+6.45,.2,1.6,2.7,'#c2dde5')
@@ -427,7 +462,7 @@ function drawing(kind) {
    oval(dx+1.69,.53,.105,.105,'white')
    tag(dx+6,-.65,up?'طبقهٔ بالا':'همکف','',5.5,accent)
   }
-  tag(19.96,7.48,'سینک‌های دو طبقه در یک راستا','',5,'#347693')
+  tag(19.96,7.74,'سینک‌های دو طبقه در یک راستا','',5,'#347693')
   ln(20.24,2.6,20.24,3.43,.34,rust)
   tag(12.8,8.63,'جمع‌آوری آب  /  نمای شماتیک پارکینگ و رمپ','',5.8,ink)
   box(.1,9.61,12,4.44,'#e4edeb')

@@ -70,15 +70,17 @@
   const timber=0xc19668,sage=0x8eb4a3
   for(const up of [false,true]){
     layer=up?upper:lower
-    const y=up?4.36:1.3, edge=up?.85:0,depth=up?loft.depth:7.5,l=up?-.25:-1.4,r=12-l,d=up?8:9.3
+    const y=up?4.36:1.3,edge=up?.85:0,depth=up?loft.depth:7.5
+    const rightDepth=up?loft.bedDepth:depth
     if(up){
-      block(l,0,y-.22,flight.x-l,d,.22,slab)
-      block(5.95,0,y-.22,r-5.95,d,.22,slab)
-      block(flight.x,3.44,y-.22,2.1,d-3.44,.22,slab)
-    }else block(l,0,y-.22,r-l,d,.22,slab)
-    rail(l,.04,y,l,d);rail(l,d,y,r,d);rail(r,0,y,r,up?d:7.65)
-    if(!up)rail(r,9.15,y,r,d)
-    for(const x of [l,12-edge])rail(x,.04,y,x+(up?1.1:1.4),.04)
+      for(const [x,z,w,h] of upperSlab)block(x,z,y-.22,w,h,.22,slab)
+      for(let j=1;j<balconyEdge.length;j++)rail(...balconyEdge[j-1],y,...balconyEdge[j])
+    }else{
+      block(-1.4,0,y-.22,14.8,9.3,.22,slab)
+      rail(-1.4,.04,y,-1.4,9.3);rail(-1.4,9.3,y,13.4,9.3)
+      rail(13.4,0,y,13.4,7.65);rail(13.4,9.15,y,13.4,9.3)
+      for(const x of [-1.4,12])rail(x,.04,y,x+1.4,.04)
+    }
     const wall=(x,z,w,h)=>{
       block(x,z,y,w,h,2.84,plaster)
       if(up){
@@ -107,18 +109,22 @@
     }
     if(up){
       layer=cutCaps
-      for(const [left,top,width,run] of [[edge,.2,.2,depth-.4],[11.8-edge,.2,.2,depth-.4],[edge,depth-.2,10.3,.2]])
+      for(const [left,top,width,run] of [[edge,.2,.2,depth-.4],[11.8-edge,.2,.2,rightDepth-.4],
+        [edge,depth-.2,loft.split-edge,.2],[loft.split,rightDepth-.2,12-edge-loft.split,.2]])
         block(left,top,y+2.84,width,run,.008,0x42605b)
       for(const [x,z,w,h] of [loft.front,loft.rear,loft.zone])
         block(x,z,y,w,h,.006,0xe5d4bd)
-      for(const [, [l,t,w,h]] of spacePlans[1].filter(([name])=>name.startsWith('تراس')))
-        block(l,t,y,w,h,.006,0xe1c69e)
       layer=upper
+      for(const [, [l,t,w,h]] of decks)
+        block(l,t,y,w,h,.006,0xe1c69e)
     }
     const holes=openings[+up]
-    facade(depth-.2,edge,12-edge,holes.front)
+    if(up){
+      facade(depth-.2,edge,loft.split,holes.front.filter(([x])=>x<loft.split))
+      facade(rightDepth-.2,loft.split,12-edge,holes.front.filter(([x])=>x>=loft.split))
+    }else facade(depth-.2,edge,12-edge,holes.front)
     facade(edge,.2,depth-.2,holes.left,true)
-    facade(11.8-edge,.2,depth-.2,holes.right,true)
+    facade(11.8-edge,.2,rightDepth-.2,holes.right,true)
     wall(3.75,.2,.1,3.24);wall(5.95,.2,.5,up?2.8:3.24);if(!up)wall(8.05,.2,.1,2.8)
     wall(6.45,2.9,.65,.1);wall(7.9,2.9,.15,.1)
     block(6.5,2.15,y,.42,.55,.81,plaster)
@@ -135,7 +141,14 @@
         if(bed===f.mainBed)block(x+w-.44,z+.1,y+.52,.38,bed[3]-.2,.11,plaster)
         else block(x+.1,z+.06,y+.52,w-.2,.38,.11,plaster)
       }
-      for(const closet of [f.mainCloset,f.closet])piece(closet,2,timber)
+      for(const closet of [f.mainCloset,f.closet]){
+        const [x,z,w,d]=closet
+        piece(closet,2,timber)
+        for(let i=0;i<2;i++){
+          if(w>d)block(x+i*w/2,z-.015,y+.04,w/2-.012,.02,1.93,0xe3c8a9)
+          else block(x+w-.005,z+i*d/2,y+.04,.02,d/2-.012,1.93,0xe3c8a9)
+        }
+      }
       for(const top of [f.counter,f.returnTop]){
         piece(top,.86,timber);piece(top,.04,0xe7d9bd,.86)
       }
@@ -145,8 +158,14 @@
         mesh(new THREE.CylinderGeometry(.075,.075,.015,16),base).position.set(x,y+.93,z)
       block(1.66,.25,y+.91,.055,.055,.29,metal)
       block(1.66,.25,y+1.17,.055,.21,.041,metal)
-      piece(f.table,.74,timber)
-      for(const chair of [f.chair1,f.chair2])piece(chair,.45,sage)
+      piece(f.table,.055,timber,.685)
+      block(f.table[0]+.29,f.table[1]+.28,y,.1,.1,.685,metal)
+      for(const chair of [f.chair1,f.chair2]){
+        const [x,z,w,d]=chair
+        piece(chair,.09,sage,.36)
+        block(x+(chair===f.chair1?0:w-.06),z,y+.44,.06,d,.4,sage)
+        for(const a of [x+.04,x+w-.08])for(const b of [z+.035,z+d-.075])block(a,b,y,.04,.04,.36,metal)
+      }
       piece([1.67,4.35,2.68,1.98],.012,0xc6d6c9)
       for(const seat of [f.couch]){
         const [x,z,w,d]=seat
@@ -178,14 +197,19 @@
   }
   rail(4.9,3.44,1.3,4.9,1.2,2.83);rail(4.9,1.2,2.83,4.9,3.44,4.36);layer=upper;rail(3.86,3.43,4.36,4.91,3.43)
   layer=roofGroup
-  block(.62,0,7.2,10.76,loft.depth+.36,.22,slab)
+  // Inaccessible strips of the lower roof beyond the shortened balcony returns.
+  for(const x of [0,11.15]){
+    block(x,0,4.14,.85,deckStart,.20,slab)
+    block(x,0,4.34,.85,deckStart,.012,0x829e9d)
+  }
+  block(.62,0,7.2,10.76,loft.bedDepth+.36,.22,slab)
   const gable=new THREE.Shape()
   gable.moveTo(.62,0);gable.lineTo(11.38,0);gable.lineTo(6,1.28);gable.closePath()
-  mesh(new THREE.ExtrudeGeometry(gable,{depth:loft.depth+.36,bevelEnabled:false}),plaster).position.y=7.42
+  mesh(new THREE.ExtrudeGeometry(gable,{depth:loft.bedDepth+.36,bevelEnabled:false}),plaster).position.y=7.42
   for(const sign of [-1,1]){
     const panel=mesh(cube,roof)
-    panel.position.set(6+sign*2.7,8.12,(loft.depth+.44)/2)
-    panel.scale.set(5.65,.14,loft.depth+.44)
+    panel.position.set(6+sign*2.7,8.12,(loft.bedDepth+.44)/2)
+    panel.scale.set(5.65,.14,loft.bedDepth+.44)
     panel.rotation.z=-sign*Math.atan(1.28/5.38)
   }
   layer=frameBase
@@ -328,13 +352,13 @@
     // Separate the lower segments for the unobstructed parking cut.
     parkingPosts.visible=park||driving
     driveControls.hidden=!driving
-    if(upstairs)target.set(6,4.8,4)
+    if(upstairs)target.set(6,4.8,4.4)
     else if(driving)target.set(17,0,6.5)
     else if(site.visible)target.set(10,0,15)
     else target.set(steel?6:7,steel?1.4:park?0:3.6,park?6:5)
     angle=upstairs?-.04:driving?0:site.visible?.19:roofGroup.visible||steel?.67:.12
     elevation=upstairs?1.51:driving?1.47:site.visible?.95:roofGroup.visible||steel?.47:1.35
-    zoom=1;span=upstairs?10.4:driving?26:site.visible?48:park?17:steel?14:17
+    zoom=1;span=upstairs?11.2:driving?26:site.visible?48:park?17:steel?14:17
     move()
     renderer.shadowMap.needsUpdate=true
     for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
