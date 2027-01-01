@@ -67,3 +67,9 @@ article:last-child{break-after:auto}
 nav button,.controls button{padding-inline:14px}
 @media screen and (max-width:680px){nav button,.controls button{padding:7px 9px}#drive-controls:not([hidden]){gap:7px;padding:10px}}
 @media print{.pane{align-self:center}.legend{margin-bottom:20px}article{border-color:#b4c6be}}
+.switch{background:#e2eee7;font-weight:650;color:#135f51;border-radius:7px;padding:5px 12px}
+.printLabel{display:none}
+[data-page$="Dims"] dl div{padding:5px 0}
+[data-page$="Dims"] aside strong{font-size:15px}
+[data-page$="Dims"] bdi{white-space:nowrap;font-variant-numeric:tabular-nums}
+@media print{[data-page$="Dims"] dl div{padding:3px 0}[data-page$="Dims"] dl{margin:12px 0}.switch,.legend>span:not(.printLabel){display:none}.printLabel{display:inline}}

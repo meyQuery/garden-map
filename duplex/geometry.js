@@ -21,26 +21,46 @@ function level(x){
 const bays=[1.795,5.345],carX=7,carW=1.84,carL=4.5
 const flight={x:3.85,z:.2,w:2.1,d:3.24}
 // Upper-floor footprints shared by the SVG, WebGL cutaway and clearance checks.
-// Rectangles use x, z, width and depth. The kitchen zone includes shared access.
+// Rectangles use x, z, width and depth. Both sinks use the same coordinates.
+const kitchenSink=[1.28,.29,.82,.48]
 const loft={
-  zone:[7.95,3.45,3,2.35],
-  partition:[[8.05,.2,.1,3.15],[8.05,3.35,.21,.1],[9.16,3.35,1.79,.1],[3.75,4.45,.1,1.35]],
-  mainDoor:[3.75,3.55,.9],bedroomDoor:[8.26,3.35,.9],
+  depth:6.8, zone:[1.05,.2,2.7,2.7],
+  rear:[8.15,.2,2.80,3.70],front:[6.95,4,4,2.6],
+  partition:[[8.05,.2,.1,2.85],[6.85,3.9,4.1,.1],[6.85,4,.1,.1],[6.85,5,.1,1.6]],
+  mainDoor:[6.95,4.1,.9],bedroomDoor:[8.15,3.05,.85],
   furniture:{
-    mainBed:[1.6,.27,1.6,2.05], singleBed:[9.48,.27,1.15,2.05],
-    mainCloset:[1.08,4.46,.56,1.31], closet:[8.18,.26,.56,1.45],
-    counter:[8.23,5.17,2.70,.61], returnTop:[10.32,4.18,.61,.99],
-    fridge:[10.29,3.49,.64,.68], couch:[5.20,4.51,1.93,.72],
-    terraceSofa:[.08,7,1.48,.76], table:[8.59,6.93,1.48,.74],
-    chair1:[8.09,7.09,.42,.42],chair2:[10.15,7.09,.42,.42]
+    mainBed:[8.85,4.6,2.05,1.4], singleBed:[9.44,.27,1.15,2.05],
+    mainCloset:[7.02,5.13,.6,1.4], closet:[8.20,.26,.56,1.70],
+    counter:[1.05,.24,2.7,.61], returnTop:[3.14,.85,.61,1.67],
+    fridge:[1.08,2.13,.64,.68], couch:[1.88,4.48,2.25,.78],
+    table:[11.46,.98,.48,.50],chair1:[11.49,.33,.42,.42],chair2:[11.49,1.71,.42,.42]
   },
-  sink:[8.76,5.24,.7,.46],hob:[10.39,4.35,.47,.62],
-  slider:[3.97,1.17,0],picture:[5.14,2.69,.38]
+  sink:kitchenSink,hob:[3.21,1.33,.47,.62],
+  slider:[4.55,2.1,0],picture:[1.38,2.98,.38]
 }
 const openings=[
  {front:[[.85,2.7,.58],[3.85,1.97,0],[8.45,2.7,.58]],left:[[1.25,1.45,1.04],[4.4,1.8,.7]],right:[[1.2,1.3,.75],[4.2,1.1,0,true],[5.85,1.05,.75]]},
- {front:[[1.72,1.6,0],loft.slider,loft.picture,[8.61,1.57,1.09]],left:[[2.9,1.5,.75]],right:[[.94,1.62,1.02]]}
+ {front:[loft.picture,loft.slider,[8.15,2.15,.85]],left:[[.95,1,1.06],[3.35,1.45,.8]],right:[[.94,1.62,1.02]]}
 ]
+// Non-overlapping usable zones, measured to wall faces before column nibs.
+const spacePlans=[
+ [
+  ['آشپزخانه',[.2,.2,3.55,3.04]],['غذاخوری',[.2,3.24,3.55,4.06]],
+  ['کمد و فضای جانبی',[8.15,.2,3.65,3.8]],['پذیرایی',[6.45,5.30,5.35,2]],['ورودی',[6.45,4,5.35,1.30]],
+  ['گذر به تراس',[3.75,3.44,2.7,3.86]],['پیش‌فضا',[6.45,3,1.7,1]],
+  ['سرویس',[6.45,1.14,1.6,1.76]],['تأسیسات',[6.45,.2,1.6,.94]],
+  ['تراس باغ',[-1.4,7.5,14.8,1.8]],['تراس چپ',[-1.4,0,1.4,7.5]],['تراس راست',[12,0,1.4,7.5]]
+ ],
+ [
+  ['آشپزخانه',loft.zone],['خواب اصلی',loft.front],['خواب دوم',loft.rear],
+  ['نشیمن رو به باغ',[1.05,3.90,5.8,2.7]],['راهرو',[5.95,3,2.1,.9]],
+  ['ورودی آشپزخانه',[1.05,2.9,2.7,1]],['مرز پله و نشیمن',[3.75,3.44,2.2,.46]],['حمام',[6.45,.2,1.6,2.7]],
+  ['تراس باغ',[-.25,loft.depth,12.5,8-loft.depth]],['تراس چپ',[-.25,0,1.1,loft.depth]],['تراس راست',[11.15,0,1.1,loft.depth]]
+ ]
+]
+for(const [i,plan] of spacePlans.entries()){
+ plan.push(['پله',[flight.x,flight.z,flight.w,flight.d]],['داکت',[5.95,.2,.50,i?2.80:3.24]])
+}
 const grids=axesX.map(x=>[x,.2,x,7.3]).concat(axesZ.map(z=>[.2,z,11.8,z]))
 // Rear axle follows one arc from D, then a cubic lane change and straight finish.
 function route(stall,step=.06){

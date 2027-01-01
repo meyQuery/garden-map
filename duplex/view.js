@@ -70,7 +70,7 @@
   const timber=0xc19668,sage=0x8eb4a3
   for(const up of [false,true]){
     layer=up?upper:lower
-    const y=up?4.36:1.3, edge=up?.85:0,depth=up?6:7.5,l=up?-.25:-1.4,r=12-l,d=up?8:9.3
+    const y=up?4.36:1.3, edge=up?.85:0,depth=up?loft.depth:7.5,l=up?-.25:-1.4,r=12-l,d=up?8:9.3
     if(up){
       block(l,0,y-.22,flight.x-l,d,.22,slab)
       block(5.95,0,y-.22,r-5.95,d,.22,slab)
@@ -107,12 +107,11 @@
     }
     if(up){
       layer=cutCaps
-      for(const [left,top,width,run] of [[edge,.2,.2,5.6],[11.8-edge,.2,.2,5.6],[edge,5.8,10.3,.2]])
+      for(const [left,top,width,run] of [[edge,.2,.2,depth-.4],[11.8-edge,.2,.2,depth-.4],[edge,depth-.2,10.3,.2]])
         block(left,top,y+2.84,width,run,.008,0x42605b)
-      block(1.05,.20,y,2.70,5.6,.006,0xe5d4bd)
-      block(8.15,.20,y,2.8,3.15,.006,0xe5d4bd)
-      block(...loft.zone.slice(0,2),y,...loft.zone.slice(2),.006,0xe6d9bc)
-      for(const [l,t,w,h] of [[-.25,0,1.1,6],[11.15,0,1.1,6],[-.25,6,12.5,2]])
+      for(const [x,z,w,h] of [loft.front,loft.rear,loft.zone])
+        block(x,z,y,w,h,.006,0xe5d4bd)
+      for(const [, [l,t,w,h]] of spacePlans[1].filter(([name])=>name.startsWith('تراس')))
         block(l,t,y,w,h,.006,0xe1c69e)
       layer=upper
     }
@@ -120,19 +119,21 @@
     facade(depth-.2,edge,12-edge,holes.front)
     facade(edge,.2,depth-.2,holes.left,true)
     facade(11.8-edge,.2,depth-.2,holes.right,true)
-    wall(3.75,.2,.1,up?loft.mainDoor[1]-.2:3.24);wall(5.95,.2,.5,3.24);if(!up)wall(8.05,.2,.1,2.8)
+    wall(3.75,.2,.1,3.24);wall(5.95,.2,.5,up?2.8:3.24);if(!up)wall(8.05,.2,.1,2.8)
     wall(6.45,2.9,.65,.1);wall(7.9,2.9,.15,.1)
     block(6.5,2.15,y,.42,.55,.81,plaster)
     block(6.48,1.31,y,.55,.45,.44,plaster)
     block(6.49,.26,y,1.52,.88,up?.09:1.75,up?glass:timber)
     if(up){
+      rail(5.95,3,4.36,5.95,3.44)
       for(const part of loft.partition)wall(...part)
       const f=loft.furniture
       function piece([x,z,w,d],h,color,base=0){block(x,z,y+base,w,d,h,color)}
       for(const bed of [f.mainBed,f.singleBed]){
         const [x,z,w]=bed
         piece(bed,.52,sage)
-        block(x+.1,z+.06,y+.52,w-.2,.38,.11,plaster)
+        if(bed===f.mainBed)block(x+w-.44,z+.1,y+.52,.38,bed[3]-.2,.11,plaster)
+        else block(x+.1,z+.06,y+.52,w-.2,.38,.11,plaster)
       }
       for(const closet of [f.mainCloset,f.closet])piece(closet,2,timber)
       for(const top of [f.counter,f.returnTop]){
@@ -140,14 +141,14 @@
       }
       piece(f.fridge,1.82,0xa3b4b1);piece(loft.sink,.02,glass,.9)
       piece(loft.hob,.02,metal,.9)
-      for(const x of [10.52,10.74])for(const z of [4.51,4.8])
+      for(const x of [3.33,3.55])for(const z of [1.49,1.79])
         mesh(new THREE.CylinderGeometry(.075,.075,.015,16),base).position.set(x,y+.93,z)
-      block(9.08,5.70,y+.91,.055,.055,.29,metal)
-      block(9.08,5.53,y+1.17,.055,.21,.041,metal)
+      block(1.66,.25,y+.91,.055,.055,.29,metal)
+      block(1.66,.25,y+1.17,.055,.21,.041,metal)
       piece(f.table,.74,timber)
       for(const chair of [f.chair1,f.chair2])piece(chair,.45,sage)
-      piece([4.99,4.39,2.47,1.35],.012,0xc6d6c9)
-      for(const seat of [f.couch,f.terraceSofa]){
+      piece([1.67,4.35,2.68,1.98],.012,0xc6d6c9)
+      for(const seat of [f.couch]){
         const [x,z,w,d]=seat
         piece(seat,.41,sage)
         block(x,z,y+.41,w,.14,.38,sage)
@@ -156,6 +157,8 @@
       }
     }else{
       block(.43,.24,y,3.25,.61,.9,timber);block(.43,.85,y,.61,1.88,.9,timber)
+      block(kitchenSink[0],kitchenSink[1],y+.9,kitchenSink[2],kitchenSink[3],.02,glass)
+      block(2.48,.34,y+.9,.62,.4,.02,metal)
       block(1.68,2.27,y,1.7,.68,.9,timber);block(1.58,5.36,y,1.82,.9,.75,timber)
       for(const x of [1.69,2.27,2.85])for(const z of [4.96,6.29])block(x,z,y,.43,.37,.45,sage)
       block(7.05,5.33,y,2.85,.72,.55,sage);block(7.05,6.15,y,.8,.85,.55,sage)
@@ -175,14 +178,14 @@
   }
   rail(4.9,3.44,1.3,4.9,1.2,2.83);rail(4.9,1.2,2.83,4.9,3.44,4.36);layer=upper;rail(3.86,3.43,4.36,4.91,3.43)
   layer=roofGroup
-  block(.62,0,7.2,10.76,6.36,.22,slab)
+  block(.62,0,7.2,10.76,loft.depth+.36,.22,slab)
   const gable=new THREE.Shape()
   gable.moveTo(.62,0);gable.lineTo(11.38,0);gable.lineTo(6,1.28);gable.closePath()
-  mesh(new THREE.ExtrudeGeometry(gable,{depth:6.36,bevelEnabled:false}),plaster).position.y=7.42
+  mesh(new THREE.ExtrudeGeometry(gable,{depth:loft.depth+.36,bevelEnabled:false}),plaster).position.y=7.42
   for(const sign of [-1,1]){
     const panel=mesh(cube,roof)
-    panel.position.set(6+sign*2.7,8.12,3.22)
-    panel.scale.set(5.65,.14,6.44)
+    panel.position.set(6+sign*2.7,8.12,(loft.depth+.44)/2)
+    panel.scale.set(5.65,.14,loft.depth+.44)
     panel.rotation.z=-sign*Math.atan(1.28/5.38)
   }
   layer=frameBase
@@ -400,7 +403,7 @@
     e.preventDefault();
   });
   new ResizeObserver(resize).observe(canvas)
-  const initial=new URLSearchParams(location.search).get('mode') || (location.hash==='#upper'?'upper':'house')
+  const initial=new URLSearchParams(location.search).get('mode') || (location.hash.startsWith('#upper')?'upper':'house')
   if([...controls.querySelectorAll('[data-mode]')].some(btn=>btn.dataset.mode===initial))select(initial)
   else home()
   resize()

@@ -1,6 +1,9 @@
-const digits=v=>String(v).replace(/[0-9]/g,k=>'۰۱۲۳۴۵۶۷۸۹'[+k]).replace('.', '٫')
+const digits=v=>String(v).replace(/[0-9]/g,k=>'۰۱۲۳۴۵۶۷۸۹'[+k]).replaceAll('.', '٫')
+const sizes=v=>digits((Math.round((v+1e-10)*100)/100).toFixed(2))
 function drawing(kind) {
  const ink='#203e3e',grey='#607b78',accent='#167967',rust='#a45b32',wood='#e6c399',cloth='#c4dad1',pale='#faf7ef'
+ const measures=kind.endsWith('Dims')
+ kind=kind.replace('Dims','')
  const up=kind==='upper', soft=true
  let svg=''
  const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,11.4],parking:[-1.85,-1.95,18.3,14.4],foundation:[-2,-2.1,16,11.8],motion:[-1,-1.7,36,19.5],section:[-2.8,-9.6,30,17.8],systems:[-2,-1.25,28.5,16.3],site:[-18.7,-3.3,60,38]}
@@ -23,7 +26,7 @@ function drawing(kind) {
  }
  function floor(){
  const holes=openings[+up]
- const left=up?.85:0,right=12-left,depth=up?6:7.5
+ const left=up?.85:0,right=12-left,depth=up?loft.depth:7.5
  const a=flight.x,b=a+flight.w,r=8.15,kitchenRight=false,front=2.6
  const layer=()=>{}
  function wall(l,t,w,h){layer('WALL');box(l,t,w,h,ink,.38,ink)}
@@ -68,7 +71,7 @@ function drawing(kind) {
   box(-.25,0,12.5,8,soft?'#f1e4cd':'white',.48)
   for(let i=1;i<40;i++){
    let j=i*.2
-   if(j>6)ln(-.25,j,12.25,j,.1,'#c4b8a2')
+   if(j>depth)ln(-.25,j,12.25,j,.1,'#c4b8a2')
    else for(let z of [-.25,11.15])ln(z,j,z+1.1,j,.1,'#c4b8a2')
   }
   box(-.18,.07,12.36,7.86,'none',.26)
@@ -81,23 +84,29 @@ function drawing(kind) {
    else for(let z of [-1.4,12])ln(z,j,z+1.4,j,.1,'#c4b8a2')
   }
   box(13.4,7.65,2.1,1.5,'#efe7dc')
-  for(let i=0;i<8;i++)ln(13.4+i*.3,7.65,13.4+i*.3,9.15)
-  arrow(15.35,8.4,13.55,8.4)
+  if(!measures)for(let i=0;i<8;i++)ln(13.4+i*.3,7.65,13.4+i*.3,9.15)
+  if(!measures)arrow(15.35,8.4,13.55,8.4)
   tag(14.45,7.22,'ورود پیاده','',3.65,rust)
   tag(14.45,9.52,'۸ پله','',3.2)
-  tag(6,8.4,'تراس رو به استخر','',4,rust)
+  if(!measures){tag(6,8.4,'تراس رو به استخر','',4,rust)
   tag(-.7,3.8,'۱٫۴۰ متر','',3.4,rust,-90)
   arrow(12.7,7.85,12.7,4.75)
-  arrow(12.7,4.75,12.12,4.75)
+  arrow(12.7,4.75,12.12,4.75)}
  }
  box(left,0,right-left,depth,soft?pale:'white',0)
  if(soft){
   box(6.45,.2,1.6,2.7,'#e1ecec',0)
   if(up){
-   box(1.05,.2,a-1.15,5.6,'#f3eadc',0)
-   box(r,.2,10.95-r,3.15,'#f3eadc',0)
+   for(const room of [loft.front,loft.rear])box(...room,'#f3eadc',0)
    box(...loft.zone,'#ece5d6',0)
-   box(4.99,4.39,2.47,1.35,'#dce9df',0,grey,.11)
+   if(!measures)box(1.67,4.35,2.68,1.98,'#dce9df',0,grey,.11)
+  }
+ }
+ if(measures){
+  for(const [name,[x,z,w,h]] of spacePlans[+up]){
+   const deck=name.startsWith('تراس')
+   box(x,z,w,h,deck?'#f4e7d2':name==='پله'?'#dce6e4':'none',0)
+   svg+='<rect x="'+x+'" y="'+z+'" width="'+w+'" height="'+h+'" stroke="#73928b" stroke-dasharray=".08 .05" stroke-width=".017" fill="none"/>'
   }
  }
  wall(left,0,right-left,.2)
@@ -105,17 +114,39 @@ function drawing(kind) {
  side(right-.2,holes.right)
  horiz(left,depth-.2,right,holes.front.map(([x,w,h])=>[x,w,h?'window':'slide']))
  // Two equal flights share an intermediate landing at the rear.
- wall(a-.1,.2,.1,up?loft.mainDoor[1]-.2:3.24)
- wall(b,.2,.5,3.24)
+ wall(a-.1,.2,.1,3.24)
+ wall(b,.2,.5,up?2.8:3.24)
  if(!up)wall(r-.1,.2,.1,2.8)
  wall(b+.5,2.9,.65,.1);wall(b+1.95,2.9,.15,.1)
- swing(b+1.95,2.9,-.8,0,0,-.8)
+ if(!measures)swing(b+1.95,2.9,-.8,0,0,-.8)
  if(up){
   for(const wallRect of loft.partition)wall(...wallRect)
-  swing(loft.mainDoor[0],loft.mainDoor[1],0,loft.mainDoor[2],-loft.mainDoor[2],0)
-  const [x,z,w]=loft.bedroomDoor
-  swing(x,z,w,0,0,-w)
+  ln(5.95,3,5.95,3.44,.45,ink)
+  if(!measures)for(const [x,z,w] of [loft.mainDoor,loft.bedroomDoor])swing(x,z,0,w,w,0)
  }
+ if(measures){
+  const fmt=sizes
+  for(const [name,[x,z,w,h]] of spacePlans[+up]){
+   const mid=x+w/2,y=z+h/2,pair=fmt(w)+' × '+fmt(h),area=fmt(w*h)+' م²'
+   const side=name.startsWith('تراس')&&w<2
+   if(name==='داکت'){
+    tag(mid,y,pair+' ‌ | ‌ '+area,'',2.92,'white',-90)
+   }else if(side){
+    tag(mid,y,name+' ‌ ‌ '+pair+' ‌ ‌ | ‌ ‌ '+area,'',3.65,rust,-90)
+   }else if(h<.5){
+    tag(mid,y,pair+' ‌ | ‌ '+area,'',2.45,ink)
+   }else{
+    const compact=w<2||h<=1,dy=h<=1?.27:.36
+    tag(mid,y-dy,name,'',compact?2.9:4,name.startsWith('تراس')?rust:ink)
+    tag(mid,y,pair,'',compact?3:3.75,ink)
+    tag(mid,y+dy,area,'',compact?3:3.65,accent)
+   }
+  }
+  if(!up){
+   tag(14.45,8.16,'۲٫۱۰ × ۱٫۵۰','',3)
+   tag(14.45,8.66,'۳٫۱۵ م²','',3.1,accent)
+  }
+ }else{
  layer('STAIR')
  box(a,.2,2.1,3.24,soft?'#e7ebe4':'white')
  box(a+1,1.2,.1,2.24,grey)
@@ -149,6 +180,11 @@ function drawing(kind) {
  }
  function bed([x,z,w,h],color){
   box(x,z,w,h,'white')
+  if(w>h){
+   box(x+.05,z+.03,w-.65,h-.06,color)
+   for(const j of [-1,1])box(x+w-.45,z+h/2+j*h/4-h*.19,.35,h*.38,pale)
+   return
+  }
   box(x+.03,z+.6,w-.06,h-.65,color)
   for(const j of [-1,1])box(x+w/2+j*w/4-w*.19,z+.09,w*.38,.35,pale)
  }
@@ -163,26 +199,26 @@ function drawing(kind) {
   for(const top of [f.counter,f.returnTop])box(...top,wood)
   box(...loft.sink,'white',.2,grey,.05)
   box(...loft.hob,'white',.2,grey,.03)
-  for(const x of [10.52,10.74])for(const z of [4.51,4.8])oval(x,z,.075,.075)
-  oval(9.11,5.47,.049,.049,grey)
-  sofa(...f.couch);sofa(...f.terraceSofa)
+  for(const x of [3.33,3.55])for(const z of [1.49,1.79])oval(x,z,.075,.075)
+  oval(1.69,.55,.049,.049,grey)
+  sofa(...f.couch)
   box(...f.table,wood)
   for(const chair of [f.chair1,f.chair2])box(...chair,cloth)
-  arrow(4.53,4.76,4.53,6.42,accent,.39)
-  tag(2.42,3.16,'خواب اصلی','',3.65)
-  tag(9.97,2.87,'خواب دوم','',3.5)
-  tag(6.24,4.10,'نشیمن رو به باغ','',3.75,accent)
-  tag(9.03,4.32,'آشپزخانه','',3.25)
-  tag(9.03,4.75,'۷٫۰۵ مترمربع','',2.81,rust)
-  tag(4.53,6.75,'خروج به تراس','',3.1,accent)
-  tag(6.50,7.51,'تراس سه‌طرفه','',3.75,rust)
+  arrow(5.45,4.55,5.45,7.17,accent,.39)
+  tag(8.27,5.56,'خواب اصلی','',2.98)
+  tag(9.92,3.13,'خواب دوم','',3.5)
+  tag(3,5.92,'نشیمن رو به باغ','',3.75,accent)
+  tag(2.15,1.48,'آشپزخانه','',3.25)
+  tag(2.15,1.88,'۷٫۲۹ مترمربع','',2.81,rust)
+  tag(5.45,7.55,'خروج به تراس','',3.1,accent)
+  tag(2.44,7.43,'تراس سه‌طرفه','',3.75,rust)
   tag(.3,2,'۱٫۱۰ متر','1.10 m',2.9,rust,-90)
  }else{
   let kl=.43,kw=3.25
   box(kl,.24,kw,.61,wood)
   box(kl,.85,.61,1.88,wood)
   ln(kl,2.02,kl+.61,2.02);ln(kl,2.02,kl+.61,2.73);ln(kl,2.73,kl+.61,2.02)
-  box(kl+.85,.29,.82,.48,'white')
+  box(...kitchenSink,'white')
   box(kl+2.05,.34,.62,.4,'white')
   for(let px of [2.2,2.52])for(let py of [.445,.635])oval(kl+px,py,.073,.073)
   ln(kl+1.26,.29,kl+1.26,.77)
@@ -192,7 +228,7 @@ function drawing(kind) {
   box(closet,.27,2.4,.62,wood)
   tag(closet+1.2,.56,'انبار و کمد','STORAGE',2.8)
   tag(2.42,1.37,'آشپزخانه','',4)
-  tag(2.42,1.87,'۱۰٫۸ مترمربع','',3.35,accent)
+  tag(2.42,1.87,'۱۰٫۷۹ مترمربع','',3.35,accent)
   tag(10.2,4.93,'ورودی','ENTRY',3.08)
   let dx=kitchenRight?8.62:1.58,sx=kitchenRight?.65:7.05
   if(soft){
@@ -203,8 +239,9 @@ function drawing(kind) {
    else{box(1.07,1.48,1.92,.72,wood);box(1.75,2.23,.49,.5,cloth)}
   }
   tag(dx+.91,soft?4.44:5.52,'غذاخوری','DINING',3.75)
-  tag(sx+1.5,soft?4.68:5.45,'پذیرایی','LIVING',3.75)
+  tag(sx+1.5,soft?5.07:5.45,'پذیرایی','LIVING',3.75)
   tag(4.85,6.33,'خروج به تراس','GARDEN',3.12,accent)
+ }
  }
  if(!up) posts(true)
  else tag(6,8.25,"دیوارهای سبک روی سقف همکف","",3.1,grey)
@@ -242,7 +279,9 @@ function drawing(kind) {
    box(x+.13,z+side*.61-.15,.12,.3,'#fffaf1')
    box(x+4.25,z+side*.61-.15,.12,.3,'#b76747')
   }
-  tag(x+2.48,z,digits(i+1),'',4.3)
+  tag(x+2.48,z-.16,'پارک '+digits(i+1),'',2.8)
+  tag(x+2.48,z+.14,'۵ × ۲٫۶۵','',2.8)
+  tag(x+2.48,z-1.12,'۱۳٫۲۵ م²','',3.45,accent)
  }
  function egress(){
   box(exitX,7.35,exitW,4.05,'#f3e5cd')
@@ -268,12 +307,14 @@ function drawing(kind) {
   })
   box(4.45,3.535,.8,2.75,'#1679671f',0)
   ln(4.85,3.135,4.85,6.685,.49,accent)
-  tag(2.94,1.84,'فضای آزاد زیر بنا','',4.55)
+  tag(2.94,1.84,'بین وجوه ستون‌ها','',4.55)
   tag(2.94,2.43,'تراز ‎−۱٫۳۰ متر','',3.8,accent)
+  tag(2.93,3.04,'۵٫۶۵ × ۶٫۷۰ ‌ | ‌ ۳۷٫۸۶ م²','',3.5)
   tag(2.25,5.34,'گذر ۸۰ سانتی','',4,accent)
   tag(14.72,3.72,'دهانهٔ ۳٫۱۵','',3.6)
   egress()
-  tag(2,8.93,'زیر تراس','',3.5,grey)
+  tag(2,8.64,'زیر تراس','',3.5,grey);tag(2,9.15,'۱٫۵۰ × ۱٫۹۵ ‌ | ‌ ۲٫۹۳ م²','',3.2)
+  tag(2,10.91,'۱٫۵۰ × ۲٫۱۰ ‌ | ‌ ۳٫۱۵ م²','',3.2)
   tag(2,10.36,'۸ پله تا باغ','',3.8,rust)
   box(4.1,11.4,12, .92,'#f3e5cd',0)
   arrow(4.85,11.86,15.92,11.86,rust,.49)
@@ -359,32 +400,34 @@ function drawing(kind) {
   tag(12,7.86,'طول قطعات به متر • نمودار شیب بدون مقیاس','',4.68,grey)
  }
  function systems(){
-  for(const [x,y,w,d] of [[0,0,12,7.5],[14.85,0,10.3,6]]){
+  for(const [x,y,w,d] of [[0,0,12,7.5],[14.85,0,10.3,loft.depth]]){
    const up=x>0,dx=up?14:0
    box(x,y,w,d,pale,.45,ink)
    box(x+.2,.2,w-.4,d-.4,'#e1ece1',.1)
-   box(dx+3.75,0,4.4,3.44,pale,.23)
+   box(dx+3.75,0,2.2,3.44,pale,.23);box(dx+5.95,0,2.2,3,pale,.23)
    box(dx+flight.x,.2,flight.w,flight.d,'#e2dfd8')
    box(dx+6.45,.2,1.6,2.7,'#c2dde5')
    tag(dx+4.9,1.8,'پله','',4.6)
    tag(dx+7.25,1.71,up?'حمام':'سرویس','',4)
    box(dx+6.06,.47,.29,2.4,rust)
    if(up){
-    ln(17.75,3.44,17.75,6,.45,ink)
+
     box(dx+loft.zone[0],loft.zone[1],...loft.zone.slice(2),'#ebdfc8',.18)
     for(const [a,b,w,h] of loft.partition)box(dx+a,b,w,h,ink,0)
     for(const [a,b,w,h] of [loft.furniture.counter,loft.furniture.returnTop,loft.furniture.fridge])box(dx+a,b,w,h,wood,.15)
-    tag(23.10,4.4,'آشپزخانه','',4.25)
-    ln(23.11,5.23,23.11,5.7,.77,'#347693')
-    tag(16.32,2.7,'خواب ۱','',5.3);tag(23.5,1.74,'خواب ۲','',5.3)
-    tag(19.95,4.65,'نشیمن رو به باغ','',4.85)
+    tag(16.1,1.57,'آشپزخانه','',4.05)
+    tag(23,5.22,'خواب ۱','',5.3);tag(23.5,1.74,'خواب ۲','',5.3)
+    tag(17.95,5.12,'نشیمن رو به باغ','',4.85)
    }else{
+    box(.43,.24,3.25,.61,wood)
     tag(2,1.97,'آشپزخانه','',5.2)
     tag(6,5.51,'پذیرایی و غذاخوری','',5.35)
    }
+   box(dx+kitchenSink[0],kitchenSink[1],...kitchenSink.slice(2),'#347693',0)
+   oval(dx+1.69,.53,.105,.105,'white')
    tag(dx+6,-.65,up?'طبقهٔ بالا':'همکف','',5.5,accent)
   }
-  tag(19.96,7.12,'کمد قائم پیشنهادی کنار فضای خیس','',5,rust)
+  tag(19.96,7.48,'سینک‌های دو طبقه در یک راستا','',5,'#347693')
   ln(20.24,2.6,20.24,3.43,.34,rust)
   tag(12.8,8.63,'جمع‌آوری آب  /  نمای شماتیک پارکینگ و رمپ','',5.8,ink)
   box(.1,9.61,12,4.44,'#e4edeb')
@@ -409,6 +452,7 @@ function drawing(kind) {
   poly(drive,'#cbd1cb')
   for(let i=0;i<11;i++)ln(13.4+i,.15,13.4+i,7.35,.5,'#adbbba')
   arrow(24,3.48,13.6,3.48,accent,1.6)
+  tag(18.86,5,'۱۱ × ۷٫۲۰ ‌ | ‌ ۷۹٫۲۰ م²','',9)
   tag(18.86,2.17,'رمپ خودرو','',10.7)
   poly(footpath,'#f6e5cb')
   for(const pad of walkPads)box(...pad,'#f6e5cb',.12)
@@ -418,12 +462,12 @@ function drawing(kind) {
   arrow(4.85,12,16.55,12,rust,1.02)
   arrow(16.55,12,16.55,8.4,rust,1.02)
   tag(22.8,10.5,'مسیر پیاده','',10.4,rust)
-  tag(6,3.64,'دوبلکس','',13,'white')
+  tag(6,3.02,'دوبلکس','',13,'white');tag(6,4.57,'۱۲ × ۷٫۵ ‌ | ‌ ۹۰ م²','',9,'white')
   box(1,12.9,10,6.2,'#fcf3df')
   box(2,14,8,4,'#64b7c5')
-  tag(6,16,'استخر ۸ × ۴','',10.6)
+  tag(6,15.48,'استخر ۸ × ۴','',10.6);tag(6,16.58,'۳۲ م²','',10)
   box(-6,19,4,4,'#d7b892')
-  tag(-4,21,'آلاچیق','',10)
+  tag(-4,20.17,'آلاچیق','',10);tag(-4,21.13,'۴ × ۴','',9);tag(-4,22,'۱۶ م²','',9)
   tag(6,-1.48,'دیوار پشت بنا روی ضلع AB','',11.4,accent)
   tag(33,4.15,'سواره','',10,rust)
   tag(34,8.5,'پیاده','',10,rust)
