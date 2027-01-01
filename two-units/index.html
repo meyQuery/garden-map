@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>پلان باغ‌ویلا | مقایسهٔ سکو و پیلوت</title>
+  <style>
+    body { margin: 0 auto; max-width: 1440px; background: #fffefa; text-align: center; font: 16px Tahoma, sans-serif; }
+    img { display: block; width: 100%; height: auto; }
+    a { color: #106f64; text-underline-offset: 4px; }
+    figure { margin: 0 0 20px; }
+    figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0 3%; color: #203d3a; text-align: right; }
+    figcaption a { padding: 16px 0; white-space: nowrap; }
+    figure > a { display: block; cursor: zoom-in; }
+    @media (max-width: 640px) { figcaption { font-size: 13px; } }
+    section { border-top: 1px solid #d5e4e0; color: #203d3a; margin: 0 3% 3%; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: right; padding: 18px 0; }
+    h2 { font-size: 19px; margin: 0; }
+    p { margin: 5px 0 0; color: #4c6864; font-size: 14px; line-height: 1.8; }
+    button { font: inherit; font-size: 14px; color: #106f64; background: transparent; border: 1px solid #bed3cd; border-radius: 6px; padding: 10px 14px; white-space: nowrap; cursor: pointer; }
+    button:hover { background: #e7f4ee; }
+    .controls { display: flex; gap: 8px; align-items: center; }
+    .options { display: flex; gap: 12px; margin-inline-start: auto; }
+    .options .controls { gap: 0; }
+    .options button:first-child { border-radius: 0 6px 6px 0; }
+    .options button:last-child { border-radius: 6px 0 0 6px; }
+    button[aria-pressed="true"] { color: white; background: #106f64; border-color: #106f64; }
+    .viewer { position: relative; overflow: hidden; }
+    #gate { position: absolute; transform: translate(-50%, -100%); pointer-events: none; background: #80522e; color: white; font-size: 13px; padding: 5px 10px; white-space: nowrap; border-radius: 5px; }
+    #gate::after { content: ""; position: absolute; left: calc(50% + var(--offset)); top: 100%; height: var(--stem); border-left: 2px solid #80522e; }
+    canvas { display: block; width: 100%; height: clamp(320px, 70svh, 800px); background: #f1f5f2; cursor: grab; touch-action: none; }
+    canvas:active { cursor: grabbing; }
+    canvas:focus-visible { outline: 2px solid #106f64; }
+    @media (max-width: 1120px) {
+      header { flex-direction: column; align-items: stretch; }
+      .options { margin: 0; flex-wrap: wrap; }
+      .options .controls { flex: 1 0 auto; }
+      .controls { gap: 6px; flex-wrap: wrap; }
+      button { flex: auto; font-size: 13px; padding: 11px 6px; }
+    }
+    @media (max-width: 640px) { canvas { height: min(105vw, 65svh); } }
+    @media print { figcaption, section { display: none; } figure { break-inside: avoid; } }
+  </style>
+</head>
+<body>
+  <figure id="plans">
+    <figcaption>
+      <strong>گزینهٔ الف · سکوی ۱٫۲۰ متری</strong>
+      <a href="Garden-Two-Units.pdf" download>دانلود نقشهٔ سکو (PDF)</a>
+    </figcaption>
+    <a href="Garden-Two-Units.png">
+      <img src="Garden-Two-Units.png" width="3000" height="2122" alt="پلان همکف ۹۰ متری در سمت راست و طبقهٔ اول ۱۰۰ متری با تراس در سمت چپ، روی سکوی ۱٫۲۰ متری">
+    </a>
+  </figure>
+  <figure id="pilot-plans">
+    <figcaption>
+      <strong>گزینهٔ ب · پیلوت دو خودرو</strong>
+      <a href="Garden-Pilotis.pdf" download>دانلود نقشهٔ پیلوت (PDF)</a>
+    </figcaption>
+    <a href="Garden-Pilotis.png">
+      <img src="Garden-Pilotis.png" width="4500" height="2122" alt="از راست به چپ، پیلوت و دو جای پارک، واحد پایین ۹۰ متری و واحد بالا ۱۰۰ متری با تراس">
+    </a>
+  </figure>
+  <section id="view" aria-labelledby="model-title">
+    <header>
+      <div>
+        <h2 id="model-title">نمای سه‌بعدی باغ و ساختمان</h2>
+        <p id="guide">جانمایی پیشنهادی روی نقشهٔ زمین. برای چرخاندن، با موس یا انگشت بکشید.</p>
+      </div>
+      <div class="options">
+        <div class="controls" role="group" aria-label="زیرِ ساختمان">
+          <button id="plinth" type="button" aria-pressed="true" aria-controls="model">سکوی ۱٫۲۰ متری</button>
+          <button id="parking" type="button" aria-pressed="false" aria-controls="model">پیلوت دو خودرو</button>
+        </div>
+        <div class="controls" role="group" aria-label="نوع بام">
+          <button id="pitched" type="button" aria-pressed="true" aria-controls="model">شیروانی</button>
+          <button id="flat" type="button" aria-pressed="false" aria-controls="model">بام تخت</button>
+        </div>
+      </div>
+      <div class="controls" role="group" aria-label="زاویه و طبقات">
+        <button id="reset" type="button" aria-pressed="true" aria-controls="model">نمای باغ</button>
+        <button id="house" type="button" aria-pressed="false" aria-controls="model">ساختمان</button>
+        <button id="roof" type="button" aria-pressed="false" aria-controls="model">بدون سقف</button>
+        <button id="upper" type="button" aria-pressed="false" aria-controls="model">واحد پایین</button>
+      </div>
+    </header>
+    <div class="viewer">
+      <canvas id="model" tabindex="0" aria-label="باغ، ورودی، ساختمان دو واحدی و استخر، قابل چرخش با کلیدهای جهت‌نما" aria-describedby="guide"></canvas>
+      <span id="gate" hidden>ورودی باغ</span>
+    </div>
+  </section>
+  <script defer src="vendor/three.min.js"></script>
+  <script defer src="model.js?v=5"></script>
+</body>
+</html>

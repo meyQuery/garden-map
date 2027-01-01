@@ -1,0 +1,309 @@
+// Plan A. Metres from the rear left corner, positive z towards the pool.
+const axesX=[.2,6.3,11.8], axesZ=[.2,3.75,7.3]
+const ab=Math.hypot(41.94,7.11)
+const parcel=[[0,0],[41.94,7.11],[45.47,39.01],[2.28,32.84]].map(([x,z])=>[(41.94*x+7.11*z)/ab-16,(41.94*z-7.11*x)/ab])
+const roadX=z=>parcel[1][0]+(parcel[2][0]-parcel[1][0])*z/parcel[2][1]
+const digits=v=>String(v).replace(/[0-9]/g,k=>'۰۱۲۳۴۵۶۷۸۹'[+k]).replace('.', '٫')
+function drawing(kind) {
+ const ink='#203e3e',grey='#607b78',accent='#167967',rust='#a45b32',wood='#e6c399',cloth='#c4dad1',pale='#faf7ef'
+ const up=kind==='upper', soft=true
+ let svg=''
+ const views={ground:[-2.85,-1.85,19,12.55],upper:[-2,-1.85,16,11.4],parking:[-1.6,-1.95,17.4,11.2],section:[-2.8,-9.6,30,13.4],site:[-18.7,-3.3,60,38]}
+ const box=(x,y,w,h,fill='none',weight=.2,color=grey,rad=0)=>svg+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rad+'" fill="'+fill+'" stroke="'+color+'" stroke-width="'+weight/10+'"/>'
+ const ln=(x,y,j,z,w=.22,col=grey,dash='')=>svg+='<line x1="'+x+'" y1="'+y+'" x2="'+j+'" y2="'+z+'" stroke="'+col+'" stroke-width="'+w/10+'" stroke-dasharray="'+(dash||'none')+'"/>'
+ const oval=(x,y,w,h,fill='none')=>svg+='<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+fill+'" stroke="'+grey+'" stroke-width=".017"/>'
+ const poly=(q,fill,c=grey,w=.03)=>svg+='<polygon points="'+q.map(v=>v.join(',')).join(' ')+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'"/>'
+ function tag(x,y,t,en='',sz=3.35,color=ink,angle=0){
+  svg+='<text transform="translate('+x+' '+y+') rotate('+angle+')" y=".32em" font-size="'+sz*.076+'" fill="'+color+'" font-weight="650">'+t+'</text>'
+ }
+ function arrow(x,y,j,z,col=rust,w=.42){
+  ln(x,y,j,z,w,col)
+  const a=Math.atan2(z-y,j-x)
+  for(const d of [-.5,.5])ln(j,z,j-w*.56*Math.cos(a+d),z-w*.56*Math.sin(a+d),w,col)
+ }
+ function dim(x,y,j,z,label,offset=.26){
+  ln(x,y,j,z,.16)
+  for(const [a,b] of [[x,y],[j,z]])ln(a-.1,b+.1,a+.1,b-.1,.28,ink)
+  tag((x+j)/2-(x===j?offset:0),(y+z)/2-(x===j?0:offset),label||digits(Math.hypot(j-x,z-y).toFixed(2)),'',3.4,grey,x===j?-90:0)
+ }
+ function floor(){
+ const left=up?.85:0,right=12-left,depth=up?6:7.5
+ const a=4.15,b=6.25,r=8.05,kitchenRight=false,front=2.6
+ const layer=()=>{}
+ function wall(l,t,w,h){layer('WALL');box(l,t,w,h,ink,.38,ink)}
+ function horiz(l,t,end,holes){
+  let cursor=l
+  for(let [start,width,type] of holes){
+   wall(cursor,t,start-cursor,.2)
+   layer(type==='slide'?'SLIDERS':'WINDOWS')
+   box(start,t,width,.2,'white')
+   ln(start,t+.07,start+width*.52,t+.07,.38,accent)
+   ln(start+width*.48,t+.13,start+width,t+.13,.38,accent)
+   if(!soft)tag(start+width/2,t+.43,(type==='slide'?'S ':'W ')+num(width),(type==='slide'?'S ':'W ')+num(width),2.6)
+   cursor=start+width
+  }
+  wall(cursor,t,end-cursor,.2)
+ }
+ function swing(l,t,dx,dy,vx,vy){
+  layer('DOOR')
+  ln(l,t,l+vx,t+vy,.52,accent)
+  for(let i=0;i<16;i++){
+   let step=n=>[l+dx*Math.cos(n)+vx*Math.sin(n),t+dy*Math.cos(n)+vy*Math.sin(n)]
+   ln(...step(i*Math.PI/32),...step((i+1)*Math.PI/32),.15,grey)
+  }
+ }
+ function side(l,holes){
+  let cursor=.2
+  for(let [start,w,door] of holes){
+   wall(l,cursor,.2,start-cursor)
+   if(door)swing(l,start,0,w,-w,0)
+   else{
+    layer('WINDOWS')
+    box(l,start,.2,w,'white')
+    ln(l+.1,start,l+.1,start+w,.45,accent)
+   }
+   if(!soft)tag(l+(l<1?-.22:.43),start+w/2,(door?'D ':'W ')+num(w),(door?'D ':'W ')+num(w),2.6,grey,-90)
+   cursor=start+w
+  }
+  wall(l,cursor,.2,depth-.2-cursor)
+ }
+ layer('FLOOR')
+ if(up){
+  box(-.25,0,12.5,8,soft?'#f1e4cd':'white',.48)
+  for(let i=1;i<40;i++){
+   let j=i*.2
+   if(j>6)ln(-.25,j,12.25,j,.1,'#c4b8a2')
+   else for(let z of [-.25,11.15])ln(z,j,z+1.1,j,.1,'#c4b8a2')
+  }
+  box(-.18,.07,12.36,7.86,'none',.26)
+ }
+ else {
+  box(-1.4,0,14.8,9.3,'#f1e4cd',.48)
+  for(let i=1;i<47;i++){
+   let j=i*.2
+   if(j>7.5)ln(-1.4,j,13.4,j,.1,'#c4b8a2')
+   else for(let z of [-1.4,12])ln(z,j,z+1.4,j,.1,'#c4b8a2')
+  }
+  box(13.4,7.65,2.1,1.5,'#efe7dc')
+  for(let i=0;i<8;i++)ln(13.4+i*.3,7.65,13.4+i*.3,9.15)
+  arrow(15.35,8.4,13.55,8.4)
+  tag(14.45,7.22,'ورود پیاده','',3.65,rust)
+  tag(14.45,9.52,'۸ پله','',3.2)
+  tag(6,8.4,'تراس رو به استخر','',4,rust)
+  tag(-.7,3.8,'۱٫۴۰ متر','',3.4,rust,-90)
+  arrow(12.7,7.85,12.7,3.75)
+  arrow(12.7,3.75,12.12,3.75)
+ }
+ box(left,0,right-left,depth,soft?pale:'white',0)
+ if(soft){
+  box(b+.1,.2,1.6,2.7,'#e1ecec',0)
+  if(up){box(1.05,.2,a-1.15,5.6,'#f3eadc',0);box(r,.2,10.95-r,5.6,'#f3eadc',0)}
+ }
+ wall(left,0,right-left,.2)
+ side(left,up?[[2.9,1.5]]:[[1.25,1.45],[4.4,1.8]])
+ side(right-.2,up?[[2.9,1.5]]:[[1.2,1.3],[3.2,1.1,true],[5.2,1.35]])
+ horiz(left,depth-.2,right,up?[[1.72,1.6,'slide'],[4.42,2.23,'window'],[6.9,.98,'slide'],[8.68,1.6,'slide']]:[[.85,2.7],[6-front/2,front,'slide'],[8.45,2.7]])
+ // Two equal flights share an intermediate landing at the rear.
+ wall(a-.1,.2,.1,up?3.55:3.24)
+ wall(b,.2,.1,3.24)
+ wall(r-.1,.2,.1,up?3.55:2.8)
+ wall(b+.1,2.9,.65,.1);wall(b+1.55,2.9,.15,.1)
+ swing(b+1.55,2.9,-.8,0,0,-.8)
+ if(up){
+  wall(a-.1,4.65,.1,1.15);wall(r-.1,4.65,.1,1.15)
+  swing(a-.1,3.75,0,.9,-.9,0);swing(r,3.75,0,.9,.9,0)
+  if(!soft){tag(a-.44,4.36,'D .90','D .90',2.55);tag(r+.34,4.36,'D .90','D .90',2.55)}
+ }
+ layer('STAIR')
+ box(a,.2,2.1,3.24,soft?'#e7ebe4':'white')
+ box(a+1,1.2,.1,2.24,grey)
+ for(let i=0;i<=8;i++)ln(a,1.2+i*.28,b,1.2+i*.28,.2)
+ ln(a+.5,3.3,a+.5,.7,.42,accent);ln(a+.5,.7,b-.5,.7,.42,accent);ln(b-.5,.7,b-.5,3.32,.42,accent)
+ for(let f of [-1,1])ln(b-.5,3.32,b-.5+f*.13,3.07,.42,accent)
+ tag(a+1.05,.46,'پله','STAIR',2.9)
+ tag(a+1.05,3.65,up?'ورود به طبقه':'شروع پله','18 R / 17 cm',2.8,accent)
+ if(!soft)tag(b+1.13,3.19,'D .80','D .80',2.65)
+ layer('FIXTURES')
+ box(b+.14,.26,1.52,.88,'white')
+ ln(b+.14,.26,b+1.66,1.14);ln(b+.14,1.14,b+1.66,.26)
+ if(!up){
+  box(b+.17,.3,.64,.8,wood);box(b+.96,.3,.64,.8,wood)
+  tag(b+.9,.69,'تأسیسات','UTILITY',2.65)
+ }
+ box(b+.14,1.31,.14,.45,'white')
+ oval(b+.5,1.535,.245,.189,'white');oval(b+.51,1.535,.148,.113)
+ box(b+.15,2.15,.42,.55,'white')
+ box(b+.21,2.24,.27,.36)
+ tag(b+.91,1.95,up?'حمام':'سرویس',up?'BATH':'WC',2.95)
+ function sofa(l,t,w,h){
+  box(l,t,w,h,cloth);box(l+.07,t+.08,w-.14,h-.16,'#f8fbf6')
+  if(w>h){ln(l+w/2,t+.08,l+w/2,t+h-.08);ln(l+.08,t+.18,l+w-.08,t+.18)}
+  else{ln(l+.07,t+h/2,l+w-.07,t+h/2);ln(l+.16,t+.08,l+.16,t+h-.08)}
+ }
+ function dining(l,t){
+  box(l,t,1.82,.9,wood)
+  for(let i=0;i<3;i++)for(let j of [-.4,.93])box(l+.11+i*.58,t+j,.43,.37,cloth)
+ }
+ function bedroom(l,end,master){
+  let center=(l+end)/2,w=master?1.6:1.15
+  box(center-w/2,.27,w,2.05,'white')
+  box(center-w/2+.03,.87,w-.06,1.4,master?'#9cb9ae':'#c3d6db')
+  for(let j of [-1,1])box(center+j*w/4-w*.19,.36,w*.38,.35,pale)
+  const edge=l<2?l+.03:end-.59
+  box(edge,4.46,.56,1.31,wood)
+  ln(edge,4.46,edge+.56,5.77)
+  if(!master){
+   let desk=l<2?l+.03:end-.56
+   box(desk,2.47,.53,1.02,wood);box(l<2?desk+.59:desk-.46,2.78,.41,.42,cloth)
+  }
+ }
+ layer('FURNITURE')
+ if(up){
+  if(soft){
+   bedroom(1.05,a-.1,true);bedroom(r,10.95,false)
+   box(4.16,5.17,2.62,.62,wood)
+   box(4.31,5.24,.65,.46,'white')
+   box(5.8,5.25,.66,.42,'white')
+   for(const x of [5.95,6.3])for(const y of [5.36,5.55])oval(x,y,.067,.067)
+   dining(4.62,6.55)
+   sofa(.08,7,1.48,.76)
+  }
+  for(let j=0;j<2;j++){
+   let master=j===(0)
+   tag(j?(r+10.95)/2:(1.05+a-.1)/2,soft?3.35:2.78,master?'خواب اصلی':'خواب دوم',master?'MASTER':'BED 2',3.65)
+  }
+  tag(5.98,4.32,'آشپزخانهٔ باز','',3.65)
+  tag(5.98,4.79,'۷٫۶ مترمربع','',3.2,accent)
+  tag(9.63,7.02,'تراس سه‌طرفه','TERRACE',3.8,rust)
+  tag(.3,2,'۱٫۱۰ متر','1.10 m',2.9,rust,-90)
+ }else{
+  let kl=kitchenRight?r+.07:.24,kw=kitchenRight?11.74-kl:a-.4
+  box(kl,.24,kw,.61,wood)
+  box(kl,.85,.61,1.88,wood)
+  ln(kl,2.02,kl+.61,2.02);ln(kl,2.02,kl+.61,2.73);ln(kl,2.73,kl+.61,2.02)
+  box(kl+.85,.29,.82,.48,'white')
+  box(kl+2.05,.34,.62,.4,'white')
+  for(let px of [2.2,2.52])for(let py of [.445,.635])oval(kl+px,py,.073,.073)
+  ln(kl+1.26,.29,kl+1.26,.77)
+  for(let px of [1.05,1.47])oval(kl+px,.52,.034,.034,grey)
+  box(kl+1.46,2.27,1.86,.68,wood)
+  const closet=kitchenRight?.27:r+.12
+  box(closet,.27,2.4,.62,wood)
+  tag(closet+1.2,.56,'انبار و کمد','STORAGE',2.8)
+  tag(2.42,1.37,'آشپزخانه','',4)
+  tag(2.42,1.87,'۱۰٫۸ مترمربع','',3.35,accent)
+  tag(10.98,4.38,'ورودی','ENTRY',3.08)
+  let dx=kitchenRight?8.62:1.58,sx=kitchenRight?.65:7.55
+  if(soft){
+   dining(dx,5.36);sofa(sx,4.6,3,.8);sofa(sx,5.55,.8,1.4)
+   box(sx+1.28,5.86,1.35,.67,wood)
+   box(sx+3.46,5.45,.36,1.48,wood)
+   if(!kitchenRight)box(10.97,1.07,.72,1.55,cloth)
+   else{box(1.07,1.48,1.92,.72,wood);box(1.75,2.23,.49,.5,cloth)}
+  }
+  tag(dx+.91,soft?4.44:5.52,'غذاخوری','DINING',3.75)
+  tag(sx+1.5,soft?4.15:5.45,'پذیرایی','LIVING',3.75)
+  tag(6,6.33,'خروج به تراس','GARDEN',3.12,accent)
+ }
+ dim(left,-.42,right,-.42)
+ dim(up?-.25:-1.4,up?8.93:10.12,up?12.25:13.4,up?8.93:10.12)
+ const x=up?-1.35:-2.06
+ dim(x,0,x,depth)
+ dim(x,depth,x,up?8:9.3)
+ tag(6,-1.33,'دیوار پشتی روی ضلع AB','',4.1,accent)
+ }
+ function parking(){
+  box(0,0,12,7.5,'#eef2ee',.35)
+  box(0,0,6.1,7.5,'#e1ece5',0)
+  for(let i=0;i<3;i++){
+   const x=axesX[i],z=axesZ[i]
+   ln(x,-.86,x,8,.18,grey,'.12 .12')
+   ln(-.8,z,12.08,z,.18,grey,'.12 .12')
+   if(i){dim(axesX[i-1],-.66,x,-.66);dim(-.69,axesZ[i-1],-.69,z)}
+   tag(x,8.35,'ABC'[i],'',3.85)
+   tag(-.35,z,digits(i+1),'',3.6)
+  }
+  for(const x of axesX)for(const z of axesZ)box(x-.2,z-.2,.4,.4,rust,.26,ink)
+  for (const z of [1.975,5.525]){
+   box(6.55,z-1.325,5,2.65,'#fffdf7',.18,accent,.09)
+   const x=6.8
+   box(x,z-.92,4.5,1.84,z<2?'#b4d5cc':'#dcbd9d',.3,ink,.28)
+   box(x+1.05,z-.81,2.82,1.62,'#486462',.25,ink,.24)
+   box(x+1.56,z-.68,1.84,1.36,'#f9f8f2',.24,grey,.1)
+   for(const side of [-1,1]){
+    box(x+.13,z+side*.61-.15,.12,.3,'#fffaf1')
+    box(x+4.25,z+side*.61-.15,.12,.3,'#b76747')
+   }
+   arrow(15.25,z,11.86,z)
+   tag(13.78,z-.48,'از رمپ','',3.8,rust)
+   tag(9.08,z,digits(z<2?'۰۱':'۰۲'),'',4.3)
+  }
+  tag(3.12,1.84,'فضای آزاد زیر بنا','',4.6)
+  tag(3.12,2.42,'تراز ‎−۱٫۳۰ متر','',3.7,accent)
+  tag(3.1,5.21,'ستون‌های فرضی','',4,rust)
+  tag(3.1,5.82,'۴۰ × ۴۰ سانتی‌متر','',3.8)
+  tag(13.8,3.76,'دهانهٔ خالص ۳٫۱۵','',3.6)
+  tag(6,-1.55,'ضلع AB','',4,accent)
+  tag(6,8.94,'پیش‌طرح جانمایی ستون‌ها و محورهای شناژ • غیرقابل اجرا','',3.95,rust)
+ }
+ function section(){
+  // Longitudinal cut through the first parking bay, looking toward AB.
+  poly([[-2,0],[0,0],[0,1.3],[13.4,1.3],[24.4,0],[26.8,0],[26.8,2.4],[-2,2.4]],'#e0d7c6')
+  box(0,1.3,13.4,.15,grey,0)
+  box(0,-1.3,12,2.6,'#eef4f1',0)
+  for(const [y,x,w,l,r] of [[-1.3,0,12,-1.4,14.8],[-4.36,.85,10.3,-.25,12.5]]){
+   box(x,y-3.06,w,3.06,pale,0)
+   box(l,y,r,.22,ink,0)
+   for(const a of [x,x+w-.2])box(a,y-3.06,.2,3.06,ink,0)
+   for(const a of [l,l+r])ln(a,y,a,y-1.04,.5)
+  }
+  box(.6,-7.42,10.8,.22,ink,0)
+  poly([[.57,-7.42],[6,-8.7],[11.43,-7.42]],'#86a99b',ink,.09)
+  for(const x of axesX)box(x-.2,-1.08,.4,2.38,grey,0)
+  box(0,-1.08,12,.18,grey,0)
+  ln(-2,0,26.8,0,.26,accent,'.2 .12')
+  ln(13.4,1.3,24.4,0,.86,ink)
+  dim(13.4,2.15,24.4,2.15,'۱۱ متر')
+  tag(19.2,-.69,'شیب میانگین ۱۱٫۸٪','',6,rust)
+  tag(23.2,-1.54,'تراز باغ ±۰٫۰۰','',5.7,accent)
+  tag(6,-5.78,'طبقهٔ بالا  ‎+۴٫۳۶','',6.6)
+  tag(6,-2.62,'همکف  ‎+۱٫۳۰','',6.6)
+  tag(3.22,.54,'پارکینگ  ‎−۱٫۳۰','',5.3)
+  dim(-1.95,-1.3,-1.95,1.3,'۲٫۶۰',.36)
+  dim(10.98,-.9,10.98,1.3,'۲٫۲۰',.36)
+  tag(8.57,.61,'ارتفاع هدف','',4.35)
+  tag(12,3.03,'پروفیل مفهومی رمپ • شکست شیب، سرگیری و آبرو نیاز به طراحی دارند','',5.65,rust)
+ }
+ function site(){
+  const [A,B,D,C]=parcel
+  poly([B,[B[0]+3.6,0],[D[0]+3.6,D[1]],D],'#dddeda')
+  poly(parcel,'#e0ead8',accent,.11)
+  for(const [x,y] of [[-8,6],[-6,10],[-5,24],[25,24],[29,19],[15,26],[4,28],[16,18],[-.7,21],[26,13]]){
+   oval(x,y,1.68,1.68,'#b7ceb1');oval(x-.3,y-.3,1.08,1.08,'#a0bb99')
+  }
+  box(-1.4,0,14.8,9.3,'#ebd1ac')
+  box(0,0,12,7.5,ink)
+  box(13.4,7.65,2.1,1.5,'#c28e63')
+  poly([[12,.4],[24.4,.4],[roadX(4.6),4.6],[roadX(8.1),8.1],[24.4,7.1],[12,7.1]],'#cbd1cb')
+  for(let i=0;i<11;i++)ln(13.4+i,.4,13.4+i,7.1,.5,'#adbbba')
+  arrow(24,3.48,13.6,3.48,accent,1.6)
+  tag(18.86,2.17,'رمپ خودرو','',10.7)
+  poly([[roadX(8.1),8.1],[28,9.18],[15.5,9.18],[15.5,7.65],[28,7.65],[roadX(7.5),7.5]],'#f6e5cb')
+  arrow(28,8.4,14,8.4,rust,1.27)
+  tag(21.3,10.5,'مسیر پیاده','',10.4,rust)
+  tag(6,3.64,'دوبلکس','',13,'white')
+  box(1,12.9,10,6.2,'#fcf3df')
+  box(2,14,8,4,'#64b7c5')
+  tag(6,16,'استخر ۸ × ۴','',10.6)
+  box(-6,19,4,4,'#d7b892')
+  tag(-4,21,'آلاچیق','',10)
+  tag(6,-1.48,'دیوار پشت بنا روی ضلع AB','',11.4,accent)
+  tag(34,6.45,'درِ باغ','',11.4,rust)
+  ln(roadX(4.6),4.6,roadX(8.1),8.1,3.6,rust)
+  ;[A,B,C,D].forEach(([x,y],i)=>tag(x,y+(i<2?-1.1:1.26),'ABCD'[i],'',14))
+  tag(12,23.5,'باغ','',14,accent)
+  tag(34,16,'کوچه','',11,ink,74)
+ }
+ ;({ground:floor,upper:floor,parking,section,site})[kind]()
+ return '<svg xmlns="http://www.w3.org/2000/svg" direction="rtl" text-anchor="middle" viewBox="'+views[kind].join(' ')+'">'+svg+'</svg>'
+}
