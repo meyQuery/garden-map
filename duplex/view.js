@@ -65,6 +65,8 @@
   }
   const [site,garage,lower,upper,roofGroup,stairs,terrain,frameBase,posts,beams,cars,exit,retaining]=Array.from({length:13},()=>new THREE.Group())
   scene.add(site,garage,lower,upper,roofGroup,stairs,terrain,frameBase,posts,beams,cars,exit,retaining)
+  const cutCaps=new THREE.Group()
+  scene.add(cutCaps)
   const timber=0xc19668,sage=0x8eb4a3
   for(const up of [false,true]){
     layer=up?upper:lower
@@ -77,7 +79,14 @@
     rail(l,.04,y,l,d);rail(l,d,y,r,d);rail(r,0,y,r,up?d:7.65)
     if(!up)rail(r,9.15,y,r,d)
     for(const x of [l,12-edge])rail(x,.04,y,x+(up?1.1:1.4),.04)
-    const wall=(x,z,w,h)=>block(x,z,y,w,h,2.84,plaster)
+    const wall=(x,z,w,h)=>{
+      block(x,z,y,w,h,2.84,plaster)
+      if(up){
+        layer=cutCaps
+        block(x,z,y+2.84,w,h,.008,0x42605b)
+        layer=upper
+      }
+    }
     wall(edge,0,12-2*edge,.2)
     function facade(fixed,start,end,holes,side=false){
       function piece(s,w,h,t,c){
@@ -96,28 +105,55 @@
       }
       piece(start,end-start,0,2.84,plaster)
     }
+    if(up){
+      layer=cutCaps
+      for(const [left,top,width,run] of [[edge,.2,.2,5.6],[11.8-edge,.2,.2,5.6],[edge,5.8,10.3,.2]])
+        block(left,top,y+2.84,width,run,.008,0x42605b)
+      block(1.05,.20,y,2.70,5.6,.006,0xe5d4bd)
+      block(8.15,.20,y,2.8,3.15,.006,0xe5d4bd)
+      block(...loft.zone.slice(0,2),y,...loft.zone.slice(2),.006,0xe6d9bc)
+      for(const [l,t,w,h] of [[-.25,0,1.1,6],[11.15,0,1.1,6],[-.25,6,12.5,2]])
+        block(l,t,y,w,h,.006,0xe1c69e)
+      layer=upper
+    }
     const holes=openings[+up]
     facade(depth-.2,edge,12-edge,holes.front)
     facade(edge,.2,depth-.2,holes.left,true)
     facade(11.8-edge,.2,depth-.2,holes.right,true)
-    wall(3.75,.2,.1,up?3.55:3.24);wall(5.95,.2,.5,3.24);wall(8.05,.2,.1,up?3.55:2.8)
+    wall(3.75,.2,.1,up?loft.mainDoor[1]-.2:3.24);wall(5.95,.2,.5,3.24);if(!up)wall(8.05,.2,.1,2.8)
     wall(6.45,2.9,.65,.1);wall(7.9,2.9,.15,.1)
     block(6.5,2.15,y,.42,.55,.81,plaster)
     block(6.48,1.31,y,.55,.45,.44,plaster)
     block(6.49,.26,y,1.52,.88,up?.09:1.75,up?glass:timber)
     if(up){
-      for(const x of [3.75,8.05])wall(x,4.65,.1,1.15)
-      for(const [x,w] of [[1.6,1.6],[8.975,1.15]]){
-        block(x,.27,y,w,2.05,.52,sage)
-        block(x+.1,.33,y+.52,w-.2,.38,.11,plaster)
+      for(const part of loft.partition)wall(...part)
+      const f=loft.furniture
+      function piece([x,z,w,d],h,color,base=0){block(x,z,y+base,w,d,h,color)}
+      for(const bed of [f.mainBed,f.singleBed]){
+        const [x,z,w]=bed
+        piece(bed,.52,sage)
+        block(x+.1,z+.06,y+.52,w-.2,.38,.11,plaster)
       }
-      for(const x of [1.08,10.36])block(x,4.46,y,.56,1.31,2,timber)
-      block(10.39,2.47,y,.53,1.02,.78,timber)
-      block(9.93,2.78,y,.41,.42,.45,sage)
-      for(const x of [4.73,5.31,5.89])for(const z of [6.15,7.48])block(x,z,y,.43,.37,.45,sage)
-      block(4.16,5.17,y,2.62,.62,.9,timber)
-      block(4.62,6.55,y,1.82,.9,.75,timber)
-      block(.08,7,y,1.48,.76,.55,sage)
+      for(const closet of [f.mainCloset,f.closet])piece(closet,2,timber)
+      for(const top of [f.counter,f.returnTop]){
+        piece(top,.86,timber);piece(top,.04,0xe7d9bd,.86)
+      }
+      piece(f.fridge,1.82,0xa3b4b1);piece(loft.sink,.02,glass,.9)
+      piece(loft.hob,.02,metal,.9)
+      for(const x of [10.52,10.74])for(const z of [4.51,4.8])
+        mesh(new THREE.CylinderGeometry(.075,.075,.015,16),base).position.set(x,y+.93,z)
+      block(9.08,5.70,y+.91,.055,.055,.29,metal)
+      block(9.08,5.53,y+1.17,.055,.21,.041,metal)
+      piece(f.table,.74,timber)
+      for(const chair of [f.chair1,f.chair2])piece(chair,.45,sage)
+      piece([4.99,4.39,2.47,1.35],.012,0xc6d6c9)
+      for(const seat of [f.couch,f.terraceSofa]){
+        const [x,z,w,d]=seat
+        piece(seat,.41,sage)
+        block(x,z,y+.41,w,.14,.38,sage)
+        for(const xx of [x,x+w-.1])block(xx,z,y+.41,.1,d,.18,sage)
+        for(const xx of [x+.11,x+w/2+.01])block(xx,z+.15,y+.41,w/2-.12,d-.16,.075,0xd7e6d9)
+      }
     }else{
       block(.43,.24,y,3.25,.61,.9,timber);block(.43,.85,y,.61,1.88,.9,timber)
       block(1.68,2.27,y,1.7,.68,.9,timber);block(1.58,5.36,y,1.82,.9,.75,timber)
@@ -275,23 +311,27 @@
     site.visible=mode==='site'||driving
     terrain.visible=site.visible||mode==='house'||park
     exit.visible=retaining.visible=terrain.visible||park
-    lower.visible=!(park||driving||steel)
-    upper.visible=lower.visible && mode!=='ground'
-    stairs.visible=lower.visible
+    const upstairs=mode==='upper'
+    sun.castShadow=!upstairs
+    cutCaps.visible=upstairs
+    lower.visible=!(park||driving||steel||upstairs)
+    upper.visible=upstairs||(lower.visible && mode!=='ground')
+    stairs.visible=lower.visible||upstairs
     roofGroup.visible=mode==='site'||mode==='house'
     garage.visible=mode!=='upper'&&!steel
     cars.visible=!steel&&mode!=='upper'
-    posts.visible=beams.visible=!park&&!driving
+    posts.visible=beams.visible=!park&&!driving&&!upstairs
     upperFrame.visible=frameBase.visible=steel
     // Separate the lower segments for the unobstructed parking cut.
     parkingPosts.visible=park||driving
     driveControls.hidden=!driving
-    if(driving)target.set(17,0,6.5)
+    if(upstairs)target.set(6,4.8,4)
+    else if(driving)target.set(17,0,6.5)
     else if(site.visible)target.set(10,0,15)
     else target.set(steel?6:7,steel?1.4:park?0:3.6,park?6:5)
-    angle=driving?0:site.visible?.19:roofGroup.visible||steel?.67:.12
-    elevation=driving?1.47:site.visible?.95:roofGroup.visible||steel?.47:1.35
-    zoom=1;span=driving?26:site.visible?48:park?17:steel?14:17
+    angle=upstairs?-.04:driving?0:site.visible?.19:roofGroup.visible||steel?.67:.12
+    elevation=upstairs?1.51:driving?1.47:site.visible?.95:roofGroup.visible||steel?.47:1.35
+    zoom=1;span=upstairs?10.4:driving?26:site.visible?48:park?17:steel?14:17
     move()
     renderer.shadowMap.needsUpdate=true
     for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===mode)
@@ -360,7 +400,7 @@
     e.preventDefault();
   });
   new ResizeObserver(resize).observe(canvas)
-  const initial=new URLSearchParams(location.search).get('mode')
+  const initial=new URLSearchParams(location.search).get('mode') || (location.hash==='#upper'?'upper':'house')
   if([...controls.querySelectorAll('[data-mode]')].some(btn=>btn.dataset.mode===initial))select(initial)
   else home()
   resize()

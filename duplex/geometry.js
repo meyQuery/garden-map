@@ -20,9 +20,26 @@ function level(x){
 }
 const bays=[1.795,5.345],carX=7,carW=1.84,carL=4.5
 const flight={x:3.85,z:.2,w:2.1,d:3.24}
+// Upper-floor footprints shared by the SVG, WebGL cutaway and clearance checks.
+// Rectangles use x, z, width and depth. The kitchen zone includes shared access.
+const loft={
+  zone:[7.95,3.45,3,2.35],
+  partition:[[8.05,.2,.1,3.15],[8.05,3.35,.21,.1],[9.16,3.35,1.79,.1],[3.75,4.45,.1,1.35]],
+  mainDoor:[3.75,3.55,.9],bedroomDoor:[8.26,3.35,.9],
+  furniture:{
+    mainBed:[1.6,.27,1.6,2.05], singleBed:[9.48,.27,1.15,2.05],
+    mainCloset:[1.08,4.46,.56,1.31], closet:[8.18,.26,.56,1.45],
+    counter:[8.23,5.17,2.70,.61], returnTop:[10.32,4.18,.61,.99],
+    fridge:[10.29,3.49,.64,.68], couch:[5.20,4.51,1.93,.72],
+    terraceSofa:[.08,7,1.48,.76], table:[8.59,6.93,1.48,.74],
+    chair1:[8.09,7.09,.42,.42],chair2:[10.15,7.09,.42,.42]
+  },
+  sink:[8.76,5.24,.7,.46],hob:[10.39,4.35,.47,.62],
+  slider:[3.97,1.17,0],picture:[5.14,2.69,.38]
+}
 const openings=[
  {front:[[.85,2.7,.58],[3.85,1.97,0],[8.45,2.7,.58]],left:[[1.25,1.45,1.04],[4.4,1.8,.7]],right:[[1.2,1.3,.75],[4.2,1.1,0,true],[5.85,1.05,.75]]},
- {front:[[1.72,1.6,0],[4.42,2.23,1.05],[6.9,.98,0],[8.68,1.6,0]],left:[[2.9,1.5,.75]],right:[[2.9,1.5,.75]]}
+ {front:[[1.72,1.6,0],loft.slider,loft.picture,[8.61,1.57,1.09]],left:[[2.9,1.5,.75]],right:[[.94,1.62,1.02]]}
 ]
 const grids=axesX.map(x=>[x,.2,x,7.3]).concat(axesZ.map(z=>[.2,z,11.8,z]))
 // Rear axle follows one arc from D, then a cubic lane change and straight finish.

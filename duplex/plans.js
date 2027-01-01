@@ -30,7 +30,7 @@ function drawing(kind) {
  function horiz(l,t,end,holes){
   let cursor=l
   for(let [start,width,type] of holes){
-   wall(cursor,t,start-cursor,.2)
+   if(start-cursor>1e-8)wall(cursor,t,start-cursor,.2)
    layer(type==='slide'?'SLIDERS':'WINDOWS')
    box(start,t,width,.2,'white')
    ln(start,t+.07,start+width*.52,t+.07,.38,accent)
@@ -93,22 +93,28 @@ function drawing(kind) {
  box(left,0,right-left,depth,soft?pale:'white',0)
  if(soft){
   box(6.45,.2,1.6,2.7,'#e1ecec',0)
-  if(up){box(1.05,.2,a-1.15,5.6,'#f3eadc',0);box(r,.2,10.95-r,5.6,'#f3eadc',0)}
+  if(up){
+   box(1.05,.2,a-1.15,5.6,'#f3eadc',0)
+   box(r,.2,10.95-r,3.15,'#f3eadc',0)
+   box(...loft.zone,'#ece5d6',0)
+   box(4.99,4.39,2.47,1.35,'#dce9df',0,grey,.11)
+  }
  }
  wall(left,0,right-left,.2)
  side(left,holes.left)
  side(right-.2,holes.right)
  horiz(left,depth-.2,right,holes.front.map(([x,w,h])=>[x,w,h?'window':'slide']))
  // Two equal flights share an intermediate landing at the rear.
- wall(a-.1,.2,.1,up?3.55:3.24)
+ wall(a-.1,.2,.1,up?loft.mainDoor[1]-.2:3.24)
  wall(b,.2,.5,3.24)
- wall(r-.1,.2,.1,up?3.55:2.8)
+ if(!up)wall(r-.1,.2,.1,2.8)
  wall(b+.5,2.9,.65,.1);wall(b+1.95,2.9,.15,.1)
  swing(b+1.95,2.9,-.8,0,0,-.8)
  if(up){
-  wall(a-.1,4.65,.1,1.15);wall(r-.1,4.65,.1,1.15)
-  swing(a-.1,3.75,0,.9,-.9,0);swing(r,3.75,0,.9,.9,0)
-  if(!soft){tag(a-.44,4.36,'D .90','D .90',2.55);tag(r+.34,4.36,'D .90','D .90',2.55)}
+  for(const wallRect of loft.partition)wall(...wallRect)
+  swing(loft.mainDoor[0],loft.mainDoor[1],0,loft.mainDoor[2],-loft.mainDoor[2],0)
+  const [x,z,w]=loft.bedroomDoor
+  swing(x,z,w,0,0,-w)
  }
  layer('STAIR')
  box(a,.2,2.1,3.24,soft?'#e7ebe4':'white')
@@ -141,37 +147,35 @@ function drawing(kind) {
   box(l,t,1.82,.9,wood)
   for(let i=0;i<3;i++)for(let j of [-.4,.93])box(l+.11+i*.58,t+j,.43,.37,cloth)
  }
- function bedroom(l,end,master){
-  let center=(l+end)/2,w=master?1.6:1.15
-  box(center-w/2,.27,w,2.05,'white')
-  box(center-w/2+.03,.87,w-.06,1.4,master?'#9cb9ae':'#c3d6db')
-  for(let j of [-1,1])box(center+j*w/4-w*.19,.36,w*.38,.35,pale)
-  const edge=l<2?l+.03:end-.59
-  box(edge,4.46,.56,1.31,wood)
-  ln(edge,4.46,edge+.56,5.77)
-  if(!master){
-   let desk=l<2?l+.03:end-.56
-   box(desk,2.47,.53,1.02,wood);box(l<2?desk+.59:desk-.46,2.78,.41,.42,cloth)
-  }
+ function bed([x,z,w,h],color){
+  box(x,z,w,h,'white')
+  box(x+.03,z+.6,w-.06,h-.65,color)
+  for(const j of [-1,1])box(x+w/2+j*w/4-w*.19,z+.09,w*.38,.35,pale)
  }
  layer('FURNITURE')
  if(up){
-  if(soft){
-   bedroom(1.05,a-.1,true);bedroom(r,10.95,false)
-   box(4.16,5.17,2.62,.62,wood)
-   box(4.31,5.24,.65,.46,'white')
-   box(5.8,5.25,.66,.42,'white')
-   for(const x of [5.95,6.3])for(const y of [5.36,5.55])oval(x,y,.067,.067)
-   dining(4.62,6.55)
-   sofa(.08,7,1.48,.76)
+  const f=loft.furniture
+  bed(f.mainBed,'#9cb9ae');bed(f.singleBed,'#c3d6db')
+  for(const [x,z,w,d] of [f.mainCloset,f.closet,f.fridge]){
+   box(x,z,w,d,wood);ln(x,z,x+w,z+d)
   }
-  for(let j=0;j<2;j++){
-   let master=j===(0)
-   tag(j?(r+10.95)/2:(1.05+a-.1)/2,soft?3.35:2.78,master?'خواب اصلی':'خواب دوم',master?'MASTER':'BED 2',3.65)
-  }
-  tag(5.98,4.32,'آشپزخانهٔ باز','',3.65)
-  tag(5.98,4.79,'۷٫۶ مترمربع','',3.2,accent)
-  tag(9.63,7.02,'تراس سه‌طرفه','TERRACE',3.8,rust)
+  ln(4.92,3.43,3.87,3.43,.52,ink)
+  for(const top of [f.counter,f.returnTop])box(...top,wood)
+  box(...loft.sink,'white',.2,grey,.05)
+  box(...loft.hob,'white',.2,grey,.03)
+  for(const x of [10.52,10.74])for(const z of [4.51,4.8])oval(x,z,.075,.075)
+  oval(9.11,5.47,.049,.049,grey)
+  sofa(...f.couch);sofa(...f.terraceSofa)
+  box(...f.table,wood)
+  for(const chair of [f.chair1,f.chair2])box(...chair,cloth)
+  arrow(4.53,4.76,4.53,6.42,accent,.39)
+  tag(2.42,3.16,'خواب اصلی','',3.65)
+  tag(9.97,2.87,'خواب دوم','',3.5)
+  tag(6.24,4.10,'نشیمن رو به باغ','',3.75,accent)
+  tag(9.03,4.32,'آشپزخانه','',3.25)
+  tag(9.03,4.75,'۷٫۰۵ مترمربع','',2.81,rust)
+  tag(4.53,6.75,'خروج به تراس','',3.1,accent)
+  tag(6.50,7.51,'تراس سه‌طرفه','',3.75,rust)
   tag(.3,2,'۱٫۱۰ متر','1.10 m',2.9,rust,-90)
  }else{
   let kl=.43,kw=3.25
@@ -366,9 +370,14 @@ function drawing(kind) {
    tag(dx+7.25,1.71,up?'حمام':'سرویس','',4)
    box(dx+6.06,.47,.29,2.4,rust)
    if(up){
-    for(const a of [17.75,22.15])ln(a,3.44,a,6,.45,ink)
-    tag(16.32,2.7,'خواب ۱','',5.3);tag(23.5,2.7,'خواب ۲','',5.3)
-    tag(19.95,4.65,'گردش و آشپزخانه','',4.85)
+    ln(17.75,3.44,17.75,6,.45,ink)
+    box(dx+loft.zone[0],loft.zone[1],...loft.zone.slice(2),'#ebdfc8',.18)
+    for(const [a,b,w,h] of loft.partition)box(dx+a,b,w,h,ink,0)
+    for(const [a,b,w,h] of [loft.furniture.counter,loft.furniture.returnTop,loft.furniture.fridge])box(dx+a,b,w,h,wood,.15)
+    tag(23.10,4.4,'آشپزخانه','',4.25)
+    ln(23.11,5.23,23.11,5.7,.77,'#347693')
+    tag(16.32,2.7,'خواب ۱','',5.3);tag(23.5,1.74,'خواب ۲','',5.3)
+    tag(19.95,4.65,'نشیمن رو به باغ','',4.85)
    }else{
     tag(2,1.97,'آشپزخانه','',5.2)
     tag(6,5.51,'پذیرایی و غذاخوری','',5.35)
